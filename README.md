@@ -249,4 +249,5 @@ Area screenshots freeze all displays while you select. Press `Escape` to cancel;
 
 ## Todo
 
-- scrcpy doesnt find devices anymore
+- scrcpy doesnt find devices anymore (Maybe Android 17 Update Caused it)
+- Scratchpad symbols Disapearing after a while
