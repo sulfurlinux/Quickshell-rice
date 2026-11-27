@@ -250,3 +250,4 @@ Area screenshots freeze all displays while you select. Press `Escape` to cancel;
 ## Todo
 
 - Scratchpad symbols Disapearing after a while
+- Monitor canting possble???
