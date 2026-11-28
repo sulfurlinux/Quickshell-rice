@@ -1,0 +1,7 @@
+schema_version = 1
+
+[browser]
+always_show_tab_bar = false
+miller_column_width = 265
+show_hidden = false
+view_mode = "miller"
