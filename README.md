@@ -251,3 +251,5 @@ Area screenshots freeze all displays while you select. Press `Escape` to cancel;
 
 - Scratchpad symbols Disapearing after a while
 - Monitor canting possble???
+- Fix German not FUCKING WORKING
+- Add Edgecase for monitors
