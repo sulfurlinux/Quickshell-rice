@@ -253,4 +253,4 @@ Area screenshots freeze all displays while you select. Press `Escape` to cancel;
 - Monitor canting possble???
 - Fix German not FUCKING WORKING
 - Add Edgecase for monitors
-- Some wallpapers not Working???
+- Wallpapers not working when name contains a space
