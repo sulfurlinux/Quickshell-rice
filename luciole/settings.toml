@@ -2,6 +2,10 @@ schema_version = 1
 
 [browser]
 always_show_tab_bar = false
-miller_column_width = 265
+drop_action = "copy"
+miller_column_width = 275
+preview_width = 649
 show_hidden = false
-view_mode = "miller"
+show_permanent_deletion = true
+sidebar_width = 166
+view_mode = "list"
