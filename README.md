@@ -254,3 +254,4 @@ Area screenshots freeze all displays while you select. Press `Escape` to cancel;
 - Fix German not FUCKING WORKING
 - Add Edgecase for monitors
 - Wallpapers not working when name contains a space
+- Power Menu button (bar)
