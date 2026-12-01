@@ -140,6 +140,10 @@ Scope {
         function clipboard(): void {
             globalLauncher.openClipboard()
         }
+
+        function power(): void {
+            globalLauncher.openPower()
+        }
     }
 
     IpcHandler {
