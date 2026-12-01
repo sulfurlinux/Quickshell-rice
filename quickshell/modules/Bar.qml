@@ -388,6 +388,18 @@ PanelWindow {
                     }
                 }
             }
+
+            BarButton {
+                theme: root.theme
+                label: "⏻"
+
+                Layout.preferredWidth: 28
+                Layout.preferredHeight: 28
+
+                enabled: !!root.launcher
+
+                onClicked: root.launcher.openPower(root.screen)
+            }
         }
     }
 }
