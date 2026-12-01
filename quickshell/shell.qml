@@ -32,7 +32,7 @@ Scope {
     }
 
     property string selectedWallpaper: ""
-    property string wallpaperSource: ""
+    property url wallpaperSource: ""
     property bool wallpaperSelectionRequested: false
     property string requestedWallpaper: ""
     readonly property string wallpaperScript: decodeURIComponent(
