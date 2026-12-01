@@ -23,8 +23,12 @@ hl.bind(mainMod .. " + V", hl.dsp.window.float({ action = "toggle" }))
 hl.bind(mainMod .. " + P", hl.dsp.window.pseudo())
 hl.bind(mainMod .. " + F", hl.dsp.window.fullscreen())
 hl.bind(mainMod .. " + G", hl.dsp.layout("togglesplit"))
-hl.bind(mainMod .. " + SHIFT + R", hl.dsp.exec_cmd("pkill qs; sleep 0.2; qs &"))
-hl.bind(mainMod .. " + SHIFT + R", hl.dsp.exec_cmd("hyprctl reload"))
+hl.bind(
+    mainMod .. " + SHIFT + R",
+    hl.dsp.exec_cmd(
+        "hyprctl reload && { pkill -x qs || true; sleep 0.2; exec qs; }"
+    )
+)
 
 -- Focus navigation.
 hl.bind(mainMod .. " + left", hl.dsp.focus({ direction = "left" }))
