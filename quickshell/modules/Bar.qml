@@ -111,16 +111,7 @@ PanelWindow {
                         Text {
                             id: workspaceLabel
                             anchors.centerIn: parent
-                            text: {
-                                let name = modelData.name || ""
-
-                                if (name.startsWith("special:")) {
-                                    let scratchpadName = name.slice(8)
-                                    return scratchpadName.charAt(0).toUpperCase() + scratchpadName.slice(1)
-                                }
-
-                                return modelData.id
-                            }
+                            text: modelData.id
                             color: modelData.active
                                 ? (theme ? theme.background : "#1e1e2e")
                                 : (theme ? theme.text : "#cdd6f4")
@@ -128,15 +119,76 @@ PanelWindow {
                             font.bold: true
                         }
 
-                        MouseArea {
-                            anchors.fill: parent
-                            onClicked: modelData.activate()
-                        }
+                                            MouseArea {
+                        anchors.fill: parent
+                        onClicked: modelData.activate()
                     }
                 }
             }
 
+            Repeater {
+                model: [
+                    { name: "spotify", icon: "" },
+                    { name: "discord", icon: "" },
+                    { name: "terminal", icon: "" }
+                ]
+
+                delegate: Rectangle {
+                    required property var modelData
+
+                    readonly property var workspace:
+                        Hyprland.workspaces.values.find(
+                            ws => ws.name === "special:" + modelData.name
+                        )
+
+                    readonly property bool isActive:
+                        workspace ? workspace.active : false
+
+                    width: 28
+                    height: 28
+                    radius: 6
+
+                    color: isActive
+                        ? (root.theme ? root.theme.accent : "#cba6f7")
+                        : (root.theme ? root.theme.surface : "#313244")
+
+                    Behavior on color {
+                        ColorAnimation {
+                            duration: 150
+                        }
+                    }
+
+                    Text {
+                        anchors.centerIn: parent
+
+                        text: modelData.icon
+                        font.family: "JetBrainsMono Nerd Font"
+                        font.pixelSize: 14
+
+                        color: parent.isActive
+                            ? (root.theme ? root.theme.background : "#1e1e2e")
+                            : (root.theme ? root.theme.text : "#cdd6f4")
+                    }
+
+                    MouseArea {
+                        anchors.fill: parent
+                        cursorShape: Qt.PointingHandCursor
+
+                        onClicked: {
+                            Quickshell.execDetached({
+                                command: [
+                                    "hyprctl",
+                                    "eval",
+                                    'hl.dispatch(hl.dsp.workspace.toggle_special("' +
+                                        modelData.name + '"))'
+                                ]
+                            })
+                        }
+                    }
+                }
+            }
         }
+    }
 
         Item {
             id: statusArea
