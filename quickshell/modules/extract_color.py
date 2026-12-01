@@ -6,11 +6,23 @@ import tempfile
 import subprocess
 import re
 
+from pathlib import Path
+from urllib.parse import urlsplit, unquote
+
+
+def normalize_path(value: str) -> str:
+    if value.startswith("file://"):
+        uri = urlsplit(value)
+
+        if uri.netloc not in ("", "localhost"):
+            raise ValueError("Non-local file URI")
+
+        value = unquote(uri.path)
+
+    return str(Path(value).expanduser().resolve())
+
 
 def get_dominant_color(img_path):
-    if img_path.startswith("file://"):
-        img_path = img_path[7:]
-
     if not os.path.exists(img_path):
         return None
 
@@ -125,8 +137,11 @@ def main():
         print(f"Usage: {sys.argv[0]} <image-path>", file=sys.stderr)
         return 1
 
-    img_path = sys.argv[1]
-    clean_path = img_path[7:] if img_path.startswith("file://") else img_path
+    try:
+        clean_path = normalize_path(sys.argv[1])
+    except (OSError, ValueError) as error:
+        print(f"Invalid wallpaper path: {error}", file=sys.stderr)
+        return 1
     cache_dir = os.path.expanduser("~/.cache")
     os.makedirs(cache_dir, exist_ok=True)
     accent = get_cached_color(clean_path, cache_dir)
