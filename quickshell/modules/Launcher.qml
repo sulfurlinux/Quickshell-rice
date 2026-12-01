@@ -450,6 +450,28 @@ PanelWindow {
         Qt.callLater(() => { if (root.visible) searchInput.forceActiveFocus(); });
     }
 
+    function openPower(targetScreen) {
+        if (Quickshell.screens.length === 0)
+            return;
+
+        root.visible = true;
+
+        if (targetScreen)
+            root.requestedScreenName = targetScreen.name;
+        else
+            root.focusScreen();
+
+        searchInput.text = "/power ";
+
+        root.filterApps();
+        root.resetScroll();
+
+        Qt.callLater(() => {
+            if (root.visible)
+                searchInput.forceActiveFocus();
+        });
+    }
+
     Process {
         id: loadClipboardProcess
         command: ["python3", root.clipboardScript, "list"]
