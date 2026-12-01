@@ -240,12 +240,24 @@ PanelWindow {
         return total + Math.max(0, appListModel.count - 1) * appList.spacing;
     }
 
+    property string requestedScreenName: ""
+
+    screen: Quickshell.screens.find(
+        candidate => candidate.name === root.requestedScreenName
+    ) ?? Quickshell.screens[0] ?? null
+
     function focusScreen() {
-        const monitor = Hyprland.focusedMonitor;
-        const focusedScreen = monitor
-            ? Quickshell.screens.find(candidate => candidate.name === monitor.name)
-            : null;
-        if (focusedScreen) root.screen = focusedScreen;
+        root.requestedScreenName =
+            Hyprland.focusedMonitor?.name ?? "";
+    }
+
+    Connections {
+        target: Quickshell
+
+        function onScreensChanged() {
+            if (Quickshell.screens.length === 0)
+                root.visible = false;
+        }
     }
 
     readonly property bool inPowerMenu: /^\/power(?:\s|$)/.test(searchInput.text.toLowerCase().trim())
