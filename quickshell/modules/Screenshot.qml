@@ -8,19 +8,29 @@ Scope {
     readonly property bool busy: captureProcess.running
 
     function capture(target, action) {
-        if (busy) return;
+        if (busy)
+            return;
 
         const script = Qt.resolvedUrl("screenshot.sh").toString();
-        captureProcess.command = ["bash", decodeURIComponent(script.replace(/^file:\/\//, "")),
-            target, action];
+        captureProcess.command = ["bash", decodeURIComponent(script.replace(/^file:\/\//, "")), target, action];
         captureProcess.running = true;
     }
 
-    function fullScreen() { capture("screen", "save"); }
-    function selectArea() { capture("area", "save"); }
-    function fullScreenClipboard() { capture("screen", "copy"); }
-    function selectAreaClipboard() { capture("area", "copy"); }
-    function selectAreaSaveAndCopy() { capture("area", "copysave"); }
+    function fullScreen() {
+        capture("screen", "save");
+    }
+    function selectArea() {
+        capture("area", "save");
+    }
+    function fullScreenClipboard() {
+        capture("screen", "copy");
+    }
+    function selectAreaClipboard() {
+        capture("area", "copy");
+    }
+    function selectAreaSaveAndCopy() {
+        capture("area", "copysave");
+    }
 
     Process {
         id: captureProcess

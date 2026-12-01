@@ -8,23 +8,21 @@ Rectangle {
     property var services
     property bool requested: true
     readonly property var device: services ? services.battery : null
-    readonly property int chargePercent: device && device.ready
-        ? Math.round(device.percentage) : 0
-    readonly property bool charging: device && device.ready
-        && (device.state === UPowerDeviceState.Charging
-            || device.state === UPowerDeviceState.PendingCharge)
-    readonly property string batteryIcon: charging ? ""
-        : chargePercent >= 90 ? ""
-        : chargePercent >= 60 ? ""
-        : chargePercent >= 30 ? ""
-        : chargePercent >= 10 ? "" : ""
+    readonly property int chargePercent: device && device.ready ? Math.round(device.percentage) : 0
+    readonly property bool charging: device && device.ready && (device.state === UPowerDeviceState.Charging || device.state === UPowerDeviceState.PendingCharge)
+    readonly property string batteryIcon: charging ? "" : chargePercent >= 90 ? "" : chargePercent >= 60 ? "" : chargePercent >= 30 ? "" : chargePercent >= 10 ? "" : ""
 
     visible: requested && device !== null && device.ready && device.isLaptopBattery
     implicitWidth: batteryMetrics.advanceWidth + 14
     implicitHeight: 28
     radius: 6
     color: theme ? theme.surface : "#313244"
-    Behavior on color { enabled: root.visible; ColorAnimation { duration: 180 } }
+    Behavior on color {
+        enabled: root.visible
+        ColorAnimation {
+            duration: 180
+        }
+    }
 
     TextMetrics {
         id: batteryMetrics

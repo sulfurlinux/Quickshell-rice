@@ -24,51 +24,54 @@ Scope {
     }
 
     function addToHistory(notification) {
-        root.removeFromHistory(notification)
+        root.removeFromHistory(notification);
         const lock = lockComponent.createObject(root, {
             object: notification,
             locked: true
-        })
+        });
 
-        historyLocks.push({ id: notification.id, lock: lock })
+        historyLocks.push({
+            id: notification.id,
+            lock: lock
+        });
         const entry = {
             notification: notification,
             receivedAt: notification.lastGeneration ? null : new Date()
-        }
-        history = [entry, ...history]
+        };
+        history = [entry, ...history];
         while (history.length > historyLimit) {
-            root.removeFromHistory(history[history.length - 1].notification)
+            root.removeFromHistory(history[history.length - 1].notification);
         }
     }
 
     function removeFromHistory(notification) {
-        history = history.filter(entry => entry.notification.id !== notification.id)
+        history = history.filter(entry => entry.notification.id !== notification.id);
 
         for (let i = historyLocks.length - 1; i >= 0; --i) {
             if (historyLocks[i].id === notification.id) {
-                historyLocks[i].lock.locked = false
-                historyLocks[i].lock.destroy()
-                historyLocks.splice(i, 1)
+                historyLocks[i].lock.locked = false;
+                historyLocks[i].lock.destroy();
+                historyLocks.splice(i, 1);
             }
         }
     }
 
     function clearHistory() {
-        const entries = [...history]
-        history = []
+        const entries = [...history];
+        history = [];
 
         for (const entry of entries) {
             if (entry.notification.tracked) {
-                entry.notification.dismiss()
+                entry.notification.dismiss();
             }
         }
 
         for (const item of historyLocks) {
-            item.lock.locked = false
-            item.lock.destroy()
+            item.lock.locked = false;
+            item.lock.destroy();
         }
 
-        historyLocks = []
+        historyLocks = [];
     }
 
     NotificationServer {
@@ -81,8 +84,8 @@ Scope {
         persistenceSupported: true
 
         onNotification: notification => {
-            notification.tracked = true
-            root.addToHistory(notification)
+            notification.tracked = true;
+            root.addToHistory(notification);
         }
     }
 
@@ -122,12 +125,18 @@ Scope {
                     required property var modelData
                     property bool popupVisible: false
                     property real reveal: popupVisible ? 1 : 0
-                    Behavior on reveal { NumberAnimation { duration: 150; easing.type: Easing.OutCubic } }
+                    Behavior on reveal {
+                        NumberAnimation {
+                            duration: 150
+                            easing.type: Easing.OutCubic
+                        }
+                    }
                     Component.onCompleted: popupVisible = !root.doNotDisturb && !modelData.lastGeneration
                     Connections {
                         target: root
                         function onDoNotDisturbChanged() {
-                            if (root.doNotDisturb) popupVisible = false;
+                            if (root.doNotDisturb)
+                                popupVisible = false;
                         }
                     }
 
@@ -139,7 +148,9 @@ Scope {
                     border.color: root.theme ? root.theme.accent : "#cba6f7"
                     visible: reveal > 0
                     opacity: reveal
-                    transform: Translate { x: 12 * (1 - popup.reveal) }
+                    transform: Translate {
+                        x: 12 * (1 - popup.reveal)
+                    }
 
                     Timer {
                         interval: root.notificationTimeout
@@ -153,7 +164,7 @@ Scope {
                         acceptedButtons: Qt.LeftButton
                         onClicked: {
                             if (modelData.actions.length > 0) {
-                                modelData.actions[0].invoke()
+                                modelData.actions[0].invoke();
                             }
                         }
                     }
@@ -177,9 +188,7 @@ Scope {
                                     sourceSize: Qt.size(root.iconDecodePixels, root.iconDecodePixels)
                                     Layout.preferredWidth: 24
                                     Layout.preferredHeight: 24
-                                    source: modelData.appIcon
-                                        ? Quickshell.iconPath(modelData.appIcon, "application-x-executable")
-                                        : ""
+                                    source: modelData.appIcon ? Quickshell.iconPath(modelData.appIcon, "application-x-executable") : ""
                                     visible: source.length > 0
                                     fillMode: Image.PreserveAspectFit
                                 }
@@ -309,9 +318,7 @@ Scope {
 
                         contentItem: Text {
                             text: dndButton.text
-                            color: root.doNotDisturb
-                                ? (root.theme ? root.theme.background : "#1e1e2e")
-                                : (root.theme ? root.theme.text : "#cdd6f4")
+                            color: root.doNotDisturb ? (root.theme ? root.theme.background : "#1e1e2e") : (root.theme ? root.theme.text : "#cdd6f4")
                             font.pixelSize: 11
                             font.bold: true
                             horizontalAlignment: Text.AlignHCenter
@@ -319,12 +326,9 @@ Scope {
                         }
                         background: Rectangle {
                             radius: 6
-                            color: root.doNotDisturb
-                                ? (root.theme ? root.theme.accent : "#cba6f7")
-                                : (root.theme ? root.theme.surface : "#313244")
+                            color: root.doNotDisturb ? (root.theme ? root.theme.accent : "#cba6f7") : (root.theme ? root.theme.surface : "#313244")
                             border.width: 1
-                            border.color: dndButton.visualFocus
-                                ? (root.theme ? root.theme.text : "#cdd6f4") : "transparent"
+                            border.color: dndButton.visualFocus ? (root.theme ? root.theme.text : "#cdd6f4") : "transparent"
                         }
                     }
 
@@ -400,7 +404,7 @@ Scope {
                                 acceptedButtons: Qt.LeftButton
                                 onTapped: {
                                     if (notification.actions.length > 0) {
-                                        notification.actions[0].invoke()
+                                        notification.actions[0].invoke();
                                     }
                                 }
                             }
@@ -421,9 +425,7 @@ Scope {
                                         sourceSize: Qt.size(root.iconDecodePixels, root.iconDecodePixels)
                                         Layout.preferredWidth: 24
                                         Layout.preferredHeight: 24
-                                        source: notification.appIcon
-                                            ? Quickshell.iconPath(notification.appIcon, "application-x-executable")
-                                            : ""
+                                        source: notification.appIcon ? Quickshell.iconPath(notification.appIcon, "application-x-executable") : ""
                                         visible: source.length > 0
                                         fillMode: Image.PreserveAspectFit
                                     }
@@ -438,9 +440,7 @@ Scope {
                                     }
 
                                     Text {
-                                        text: modelData.receivedAt
-                                            ? Qt.formatDateTime(modelData.receivedAt, "dd MMM · HH:mm")
-                                            : "Before reload"
+                                        text: modelData.receivedAt ? Qt.formatDateTime(modelData.receivedAt, "dd MMM · HH:mm") : "Before reload"
                                         color: root.theme ? root.theme.subtext : "#a6adc8"
                                         font.pixelSize: 11
                                         Layout.alignment: Qt.AlignVCenter

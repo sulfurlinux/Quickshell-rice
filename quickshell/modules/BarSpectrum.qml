@@ -10,12 +10,14 @@ Item {
         if (registeredServices && registeredServices !== services)
             registeredServices.setSpectrumDemand(root, false);
         registeredServices = services || null;
-        if (registeredServices) registeredServices.setSpectrumDemand(root, requested);
+        if (registeredServices)
+            registeredServices.setSpectrumDemand(root, requested);
     }
     onRequestedChanged: syncDemand()
     onServicesChanged: syncDemand()
     Component.onCompleted: syncDemand()
-    Component.onDestruction: if (registeredServices) registeredServices.setSpectrumDemand(root, false)
+    Component.onDestruction: if (registeredServices)
+        registeredServices.setSpectrumDemand(root, false)
     visible: requested && services !== null && services !== undefined && services.cavaAvailable
     implicitWidth: 70
     implicitHeight: 24
@@ -35,7 +37,11 @@ Item {
                     radius: 1
                     height: Math.max(2, root.services ? (root.services.spectrum[index] || 0) * 0.24 : 2)
                     color: root.theme ? root.theme.accent : "#cba6f7"
-                    Behavior on height { NumberAnimation { duration: 60 } }
+                    Behavior on height {
+                        NumberAnimation {
+                            duration: 60
+                        }
+                    }
                 }
             }
         }

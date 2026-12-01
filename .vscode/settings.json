@@ -1,4 +1,9 @@
 {
   "python-envs.defaultEnvManager": "ms-python.python:system",
-  "markdown.validate.enabled": true
+  "markdown.validate.enabled": true,
+  "qmlFormat.command": "qmlformat",
+  "[qml]": {
+    "editor.defaultFormatter": "delgan.qml-format",
+    "editor.formatOnSave": true
+  }
 }

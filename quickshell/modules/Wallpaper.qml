@@ -38,16 +38,15 @@ PanelWindow {
         const current = firstActive ? firstImage : secondImage;
         const next = firstActive ? secondImage : firstImage;
 
-        if (image !== next
-            || crossfade.running
-            || !sameSource(image.source, wallpaperSource))
+        if (image !== next || crossfade.running || !sameSource(image.source, wallpaperSource))
             return;
         if (image.status === Image.Error) {
             console.warn("Wallpaper: cannot load " + image.source);
             image.source = "";
             return;
         }
-        if (image.status !== Image.Ready) return;
+        if (image.status !== Image.Ready)
+            return;
         if (!current.source.toString()) {
             image.opacity = 1;
             firstActive = !firstActive;

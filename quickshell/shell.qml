@@ -9,10 +9,8 @@ Scope {
     property bool showOnAllScreens: true
     property bool batteryWidgetEnabled: true
     property string primaryMonitorName: "DP-1"
-    readonly property var primaryScreen: Quickshell.screens.find(s => s.name === primaryMonitorName)
-        ?? Quickshell.screens[0] ?? null
-    readonly property var displayScreens: showOnAllScreens
-        ? Quickshell.screens : (primaryScreen ? [primaryScreen] : [])
+    readonly property var primaryScreen: Quickshell.screens.find(s => s.name === primaryMonitorName) ?? Quickshell.screens[0] ?? null
+    readonly property var displayScreens: showOnAllScreens ? Quickshell.screens : (primaryScreen ? [primaryScreen] : [])
     readonly property size wallpaperDecodeSize: {
         let width = 1;
         let height = 1;
@@ -35,22 +33,21 @@ Scope {
     property url wallpaperSource: ""
     property bool wallpaperSelectionRequested: false
     property string requestedWallpaper: ""
-    readonly property string wallpaperScript: decodeURIComponent(
-        Qt.resolvedUrl("modules/wallpaper.py").toString().replace(/^file:\/\//, ""))
-    readonly property string colorScript: decodeURIComponent(
-        Qt.resolvedUrl("modules/extract_color.py").toString().replace(/^file:\/\//, ""))
+    readonly property string wallpaperScript: decodeURIComponent(Qt.resolvedUrl("modules/wallpaper.py").toString().replace(/^file:\/\//, ""))
+    readonly property string colorScript: decodeURIComponent(Qt.resolvedUrl("modules/extract_color.py").toString().replace(/^file:\/\//, ""))
 
     function applyWallpaperResult(data) {
         try {
             const result = JSON.parse(data);
-            if (root.wallpaperSelectionRequested && result.request !== root.requestedWallpaper) return;
+            if (root.wallpaperSelectionRequested && result.request !== root.requestedWallpaper)
+                return;
             root.selectedWallpaper = result.path;
             root.wallpaperSource = result.source;
-            if (result.path) colorProcess.exec([
-                Quickshell.env("HOME") + "/.cache/quickshell_venv/bin/python3",
-                root.colorScript, result.path
-            ].concat(root.wallpaperSelectionRequested ? ["--selected"] : []));
-        } catch (error) { console.warn("Wallpaper: " + error); }
+            if (result.path)
+                colorProcess.exec([Quickshell.env("HOME") + "/.cache/quickshell_venv/bin/python3", root.colorScript, result.path].concat(root.wallpaperSelectionRequested ? ["--selected"] : []));
+        } catch (error) {
+            console.warn("Wallpaper: " + error);
+        }
     }
 
     Process {
@@ -58,16 +55,23 @@ Scope {
         command: ["python3", root.wallpaperScript, "restore"]
         stdout: SplitParser {
             onRead: data => {
-                if (!root.wallpaperSelectionRequested) root.applyWallpaperResult(data);
+                if (!root.wallpaperSelectionRequested)
+                    root.applyWallpaperResult(data);
             }
         }
-        stderr: SplitParser { onRead: data => console.warn("Wallpaper: " + data) }
+        stderr: SplitParser {
+            onRead: data => console.warn("Wallpaper: " + data)
+        }
     }
 
     Process {
         id: selectWallpaperProcess
-        stdout: SplitParser { onRead: data => root.applyWallpaperResult(data) }
-        stderr: SplitParser { onRead: data => console.warn("Wallpaper selection: " + data) }
+        stdout: SplitParser {
+            onRead: data => root.applyWallpaperResult(data)
+        }
+        stderr: SplitParser {
+            onRead: data => console.warn("Wallpaper selection: " + data)
+        }
     }
 
     Process {
@@ -78,17 +82,23 @@ Scope {
                     const result = JSON.parse(data);
                     if (result.wallpaper === root.selectedWallpaper && result.theme.accent)
                         root.currentTheme = result.theme;
-                } catch (error) { console.warn("Wallpaper theme: " + error); }
+                } catch (error) {
+                    console.warn("Wallpaper theme: " + error);
+                }
             }
         }
-        stderr: SplitParser { onRead: data => console.warn("Wallpaper theme: " + data) }
+        stderr: SplitParser {
+            onRead: data => console.warn("Wallpaper theme: " + data)
+        }
     }
 
     Rice.Screenshot {
         id: screenshotTool
     }
 
-    Rice.BarServices { id: barServices }
+    Rice.BarServices {
+        id: barServices
+    }
 
     Rice.Launcher {
         id: globalLauncher
@@ -109,7 +119,7 @@ Scope {
             onRead: data => console.warn("Clipboard text recorder: " + data)
         }
         onExited: (exitCode, exitStatus) => {
-            console.warn("Clipboard text recorder stopped (exit " + exitCode + ")")
+            console.warn("Clipboard text recorder stopped (exit " + exitCode + ")");
         }
     }
 
@@ -120,7 +130,7 @@ Scope {
             onRead: data => console.warn("Clipboard image recorder: " + data)
         }
         onExited: (exitCode, exitStatus) => {
-            console.warn("Clipboard image recorder stopped (exit " + exitCode + ")")
+            console.warn("Clipboard image recorder stopped (exit " + exitCode + ")");
         }
     }
 
@@ -134,15 +144,15 @@ Scope {
         target: "launcher"
 
         function toggle(): void {
-            globalLauncher.visible = !globalLauncher.visible
+            globalLauncher.visible = !globalLauncher.visible;
         }
 
         function clipboard(): void {
-            globalLauncher.openClipboard()
+            globalLauncher.openClipboard();
         }
 
         function power(): void {
-            globalLauncher.openPower()
+            globalLauncher.openPower();
         }
     }
 
@@ -150,11 +160,11 @@ Scope {
         target: "notifications"
 
         function toggle(): void {
-            notificationCenter.centerVisible = !notificationCenter.centerVisible
+            notificationCenter.centerVisible = !notificationCenter.centerVisible;
         }
 
         function close(): void {
-            notificationCenter.centerVisible = false
+            notificationCenter.centerVisible = false;
         }
     }
 
@@ -162,23 +172,23 @@ Scope {
         target: "screenshot"
 
         function select(): void {
-            screenshotTool.selectArea()
+            screenshotTool.selectArea();
         }
 
         function full(): void {
-            screenshotTool.fullScreen()
+            screenshotTool.fullScreen();
         }
 
         function copy(): void {
-            screenshotTool.selectAreaClipboard()
+            screenshotTool.selectAreaClipboard();
         }
 
         function copyFull(): void {
-            screenshotTool.fullScreenClipboard()
+            screenshotTool.fullScreenClipboard();
         }
 
         function selectAndCopy(): void {
-            screenshotTool.selectAreaSaveAndCopy()
+            screenshotTool.selectAreaSaveAndCopy();
         }
     }
 

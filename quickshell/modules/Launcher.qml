@@ -29,13 +29,14 @@ PanelWindow {
     color: "transparent"
 
     readonly property var allApps: DesktopEntries.applications.values.map(entry => ({
-        name: entry.name,
-        exec: "desktop_entry:" + entry.id,
-        searchName: entry.name.toLowerCase(),
-        searchCommand: entry.command.join(" ").toLowerCase()
-    }))
+                name: entry.name,
+                exec: "desktop_entry:" + entry.id,
+                searchName: entry.name.toLowerCase(),
+                searchCommand: entry.command.join(" ").toLowerCase()
+            }))
     onAllAppsChanged: {
-        if (root.visible && !searchInput.text.trim().startsWith("/")) root.filterApps();
+        if (root.visible && !searchInput.text.trim().startsWith("/"))
+            root.filterApps();
     }
     property var appHistory: ({})
     property string lastFilterQuery: ""
@@ -59,7 +60,9 @@ PanelWindow {
                             history[name] = parsed[name];
                     }
                 }
-            } catch (error) { console.warn("Launcher history: invalid JSON: " + error); }
+            } catch (error) {
+                console.warn("Launcher history: invalid JSON: " + error);
+            }
             root.acceptHistory(history);
         }
         onLoadFailed: root.acceptHistory({})
@@ -81,7 +84,8 @@ PanelWindow {
         root.appHistory = history;
         root.historyReady = true;
         root.saveHistory();
-        if (root.visible && !searchInput.text.trim().startsWith("/")) root.filterApps();
+        if (root.visible && !searchInput.text.trim().startsWith("/"))
+            root.filterApps();
     }
 
     function recordAppLaunch(name) {
@@ -98,7 +102,8 @@ PanelWindow {
     }
 
     function saveHistory() {
-        if (!root.historyReady || root.historySaving || !root.historyDirty) return;
+        if (!root.historyReady || root.historySaving || !root.historyDirty)
+            return;
         root.historyDirty = false;
         root.historySaving = true;
         historyFile.setText(JSON.stringify(root.appHistory));
@@ -127,41 +132,43 @@ PanelWindow {
     }
 
     function requestClipboardThumbnail(identifier, key) {
-        if (root.clipboardThumbnails[key]
-            || (root.thumbnailRequest && root.thumbnailRequest.key === key
-                && root.thumbnailRequest.database === root.clipboardDatabaseKey)
-            || root.thumbnailQueue.some(request => request.key === key
-                && request.database === root.clipboardDatabaseKey)) return;
-        root.thumbnailQueue = root.thumbnailQueue.concat([{
-            id: identifier, key: key, database: root.clipboardDatabaseKey
-        }]);
+        if (root.clipboardThumbnails[key] || (root.thumbnailRequest && root.thumbnailRequest.key === key && root.thumbnailRequest.database === root.clipboardDatabaseKey) || root.thumbnailQueue.some(request => request.key === key && request.database === root.clipboardDatabaseKey))
+            return;
+        root.thumbnailQueue = root.thumbnailQueue.concat([
+            {
+                id: identifier,
+                key: key,
+                database: root.clipboardDatabaseKey
+            }
+        ]);
         Qt.callLater(root.pumpThumbnailQueue);
     }
 
     function pumpThumbnailQueue() {
-        if (root.thumbnailRequest || !root.visible || !root.inClipboardMenu) return;
+        if (root.thumbnailRequest || !root.visible || !root.inClipboardMenu)
+            return;
         const currentKeys = [];
         const visibleKeys = [];
         for (let i = 0; i < appListModel.count; i++) {
             const row = appListModel.get(i);
-            if (!row.clipboardImage) continue;
+            if (!row.clipboardImage)
+                continue;
             currentKeys.push(row.thumbnailKey);
             const item = appList.itemAtIndex(i);
-            if (item && item.previewVisible) visibleKeys.push(row.thumbnailKey);
+            if (item && item.previewVisible)
+                visibleKeys.push(row.thumbnailKey);
         }
-        root.thumbnailQueue = root.thumbnailQueue.filter(request =>
-            request.database === root.clipboardDatabaseKey && !root.clipboardThumbnails[request.key]
-            && currentKeys.includes(request.key)
-            && root.clipboardEntries.some(entry => root.thumbnailKey(entry) === request.key));
+        root.thumbnailQueue = root.thumbnailQueue.filter(request => request.database === root.clipboardDatabaseKey && !root.clipboardThumbnails[request.key] && currentKeys.includes(request.key) && root.clipboardEntries.some(entry => root.thumbnailKey(entry) === request.key));
         // Re-evaluate priority before every decode, including after scrolling.
-        root.thumbnailQueue = root.thumbnailQueue.slice().sort((a, b) =>
-            Number(visibleKeys.includes(b.key)) - Number(visibleKeys.includes(a.key)));
-        if (root.thumbnailQueue.length === 0) return;
+        root.thumbnailQueue = root.thumbnailQueue.slice().sort((a, b) => Number(visibleKeys.includes(b.key)) - Number(visibleKeys.includes(a.key)));
+        if (root.thumbnailQueue.length === 0)
+            return;
         if (!thumbnailWorker.running) {
             thumbnailWorker.running = true;
             return;
         }
-        if (!root.thumbnailWorkerReady) return;
+        if (!root.thumbnailWorkerReady)
+            return;
         root.thumbnailRequest = root.thumbnailQueue[0];
         root.thumbnailQueue = root.thumbnailQueue.slice(1);
         thumbnailWorker.write(JSON.stringify(root.thumbnailRequest) + "\n");
@@ -181,12 +188,16 @@ PanelWindow {
                 try {
                     const result = JSON.parse(data);
                     root.rememberClipboardThumbnail(result.key, result.source, result.database);
-                } catch (error) { console.warn("Clipboard thumbnail worker: " + error); }
+                } catch (error) {
+                    console.warn("Clipboard thumbnail worker: " + error);
+                }
                 root.thumbnailRequest = null;
                 root.pumpThumbnailQueue();
             }
         }
-        stderr: SplitParser { onRead: data => console.warn("Clipboard thumbnail worker: " + data) }
+        stderr: SplitParser {
+            onRead: data => console.warn("Clipboard thumbnail worker: " + data)
+        }
         onExited: (exitCode, exitStatus) => {
             root.thumbnailWorkerReady = false;
             root.thumbnailRequest = null;
@@ -205,7 +216,8 @@ PanelWindow {
         const keys = entries.filter(entry => entry.isImage).map(entry => root.thumbnailKey(entry));
         if (database === root.clipboardDatabaseKey) {
             for (const key of Object.keys(root.clipboardThumbnails)) {
-                if (keys.includes(key)) retained[key] = root.clipboardThumbnails[key];
+                if (keys.includes(key))
+                    retained[key] = root.clipboardThumbnails[key];
             }
         }
         root.clipboardDatabaseKey = database;
@@ -213,25 +225,25 @@ PanelWindow {
     }
 
     function rememberClipboardThumbnail(key, source, database) {
-        if (!source || database !== root.clipboardDatabaseKey
-            || !root.clipboardEntries.some(entry => root.thumbnailKey(entry) === key)) return;
+        if (!source || database !== root.clipboardDatabaseKey || !root.clipboardEntries.some(entry => root.thumbnailKey(entry) === key))
+            return;
         const updated = Object.assign({}, root.clipboardThumbnails);
         delete updated[key];
         updated[key] = source;
         const keys = Object.keys(updated);
-        while (keys.length > 64) delete updated[keys.shift()];
+        while (keys.length > 64)
+            delete updated[keys.shift()];
         root.clipboardThumbnails = updated;
     }
     property var runningApps: []
     property bool runningAppsLoaded: false
     property string runningAppsError: ""
-    readonly property string runningAppsScript: decodeURIComponent(
-        Qt.resolvedUrl("running_apps.py").toString().replace(/^file:\/\//, ""))
+    readonly property string runningAppsScript: decodeURIComponent(Qt.resolvedUrl("running_apps.py").toString().replace(/^file:\/\//, ""))
     readonly property bool inKillMenu: /^\/pkill(?:\s|$)/.test(searchInput.text.toLowerCase().trim())
-    readonly property string clipboardScript: decodeURIComponent(
-        Qt.resolvedUrl("clipboard.py").toString().replace(/^file:\/\//, ""))
+    readonly property string clipboardScript: decodeURIComponent(Qt.resolvedUrl("clipboard.py").toString().replace(/^file:\/\//, ""))
     readonly property bool inClipboardMenu: /^\/clipboard(?:\s|$)/.test(searchInput.text.toLowerCase().trim())
-    onInClipboardMenuChanged: if (!inClipboardMenu) root.thumbnailQueue = []
+    onInClipboardMenuChanged: if (!inClipboardMenu)
+        root.thumbnailQueue = []
     readonly property int resultsHeight: {
         let total = 0;
         for (let i = 0; i < appListModel.count; i++) {
@@ -243,13 +255,10 @@ PanelWindow {
 
     property string requestedScreenName: ""
 
-    screen: Quickshell.screens.find(
-        candidate => candidate.name === root.requestedScreenName
-    ) ?? Quickshell.screens[0] ?? null
+    screen: Quickshell.screens.find(candidate => candidate.name === root.requestedScreenName) ?? Quickshell.screens[0] ?? null
 
     function focusScreen() {
-        root.requestedScreenName =
-            Hyprland.focusedMonitor?.name ?? "";
+        root.requestedScreenName = Hyprland.focusedMonitor?.name ?? "";
     }
 
     Connections {
@@ -264,18 +273,54 @@ PanelWindow {
     readonly property bool inPowerMenu: /^\/power(?:\s|$)/.test(searchInput.text.toLowerCase().trim())
 
     property var powerCommands: [
-        { name: "/shutdown", exec: "systemctl poweroff", desc: "Shut down the PC" },
-        { name: "/reboot", exec: "systemctl reboot", desc: "Restart the system" },
-        { name: "/lock", exec: "hyprlock", desc: "Lock the screen" },
-        { name: "/logout", exec: "hyprctl dispatch 'hl.dsp.exit()'", desc: "Log out of the session" }
+        {
+            name: "/shutdown",
+            exec: "systemctl poweroff",
+            desc: "Shut down the PC"
+        },
+        {
+            name: "/reboot",
+            exec: "systemctl reboot",
+            desc: "Restart the system"
+        },
+        {
+            name: "/lock",
+            exec: "hyprlock",
+            desc: "Lock the screen"
+        },
+        {
+            name: "/logout",
+            exec: "hyprctl dispatch 'hl.dsp.exit()'",
+            desc: "Log out of the session"
+        }
     ]
 
     property var systemCommands: [
-        { name: "/calc", exec: "calculator", desc: "Calculate an expression" },
-        { name: "/clipboard", exec: "list_clipboard", desc: "Clipboard history" },
-        { name: "/pkill", exec: "list_running_apps", desc: "Terminate a running app" },
-        { name: "/power", exec: "list_power_actions", desc: "Power and session actions" },
-        { name: "/wallpaper", exec: "list_wallpapers", desc: "Select a wallpaper" }
+        {
+            name: "/calc",
+            exec: "calculator",
+            desc: "Calculate an expression"
+        },
+        {
+            name: "/clipboard",
+            exec: "list_clipboard",
+            desc: "Clipboard history"
+        },
+        {
+            name: "/pkill",
+            exec: "list_running_apps",
+            desc: "Terminate a running app"
+        },
+        {
+            name: "/power",
+            exec: "list_power_actions",
+            desc: "Power and session actions"
+        },
+        {
+            name: "/wallpaper",
+            exec: "list_wallpapers",
+            desc: "Select a wallpaper"
+        }
     ]
 
     ListModel {
@@ -284,36 +329,58 @@ PanelWindow {
 
     function calculate(expression) {
         const compact = expression.replace(/\s+/g, "");
-        if (!compact) return { error: "Enter an expression" };
-        if (compact.length > 240) return { error: "Expression is too long" };
+        if (!compact)
+            return {
+                error: "Enter an expression"
+            };
+        if (compact.length > 240)
+            return {
+                error: "Expression is too long"
+            };
         const tokens = expression.match(/\s*(\d+(?:\.\d*)?(?:[eE][+-]?\d+)?|\.\d+(?:[eE][+-]?\d+)?|[A-Za-z_]+|.)/g) || [];
         if (tokens.join("").replace(/\s+/g, "") !== compact)
-            return { error: "Invalid expression" };
+            return {
+                error: "Invalid expression"
+            };
         const values = tokens.map(token => token.trim());
         let position = 0;
         const functions = {
-            abs: Math.abs, ceil: Math.ceil, floor: Math.floor,
-            round: Math.round, sqrt: Math.sqrt, sin: Math.sin,
-            cos: Math.cos, tan: Math.tan, log: Math.log,
-            ln: Math.log, log10: Math.log10, min: Math.min, max: Math.max
+            abs: Math.abs,
+            ceil: Math.ceil,
+            floor: Math.floor,
+            round: Math.round,
+            sqrt: Math.sqrt,
+            sin: Math.sin,
+            cos: Math.cos,
+            tan: Math.tan,
+            log: Math.log,
+            ln: Math.log,
+            log10: Math.log10,
+            min: Math.min,
+            max: Math.max
         };
         function primary() {
             const token = values[position++];
-            if (token === undefined) throw new Error("Expected a number");
+            if (token === undefined)
+                throw new Error("Expected a number");
             if (token === "(") {
                 const value = expressionValue();
-                if (values[position++] !== ")") throw new Error("Missing )");
+                if (values[position++] !== ")")
+                    throw new Error("Missing )");
                 return value;
             }
             if (/^(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/.test(token))
                 return Number(token);
             if (/^[A-Za-z_]+$/.test(token)) {
                 const name = token.toLowerCase();
-                if (name === "pi") return Math.PI;
-                if (name === "e") return Math.E;
+                if (name === "pi")
+                    return Math.PI;
+                if (name === "e")
+                    return Math.E;
                 if (!Object.prototype.hasOwnProperty.call(functions, name))
                     throw new Error("Unknown function or constant: " + token);
-                if (values[position++] !== "(") throw new Error("Expected ( after " + token);
+                if (values[position++] !== "(")
+                    throw new Error("Expected ( after " + token);
                 const args = [];
                 if (values[position] !== ")") {
                     args.push(expressionValue());
@@ -322,10 +389,12 @@ PanelWindow {
                         args.push(expressionValue());
                     }
                 }
-                if (values[position++] !== ")") throw new Error("Missing )");
+                if (values[position++] !== ")")
+                    throw new Error("Missing )");
                 if ((name === "min" || name === "max") && args.length > 0)
                     return name === "min" ? Math.min(...args) : Math.max(...args);
-                if (args.length !== 1) throw new Error(token + " takes one argument");
+                if (args.length !== 1)
+                    throw new Error(token + " takes one argument");
                 return functions[name](args[0]);
             }
             throw new Error("Expected a number");
@@ -339,8 +408,14 @@ PanelWindow {
             return left;
         }
         function unary() {
-            if (values[position] === "+") { position++; return unary(); }
-            if (values[position] === "-") { position++; return -unary(); }
+            if (values[position] === "+") {
+                position++;
+                return unary();
+            }
+            if (values[position] === "-") {
+                position++;
+                return -unary();
+            }
             return power();
         }
         function term() {
@@ -348,9 +423,12 @@ PanelWindow {
             while (["*", "/", "%"].includes(values[position])) {
                 const operator = values[position++];
                 const right = unary();
-                if (operator === "*") value *= right;
-                else if (operator === "/") value /= right;
-                else value %= right;
+                if (operator === "*")
+                    value *= right;
+                else if (operator === "/")
+                    value /= right;
+                else
+                    value %= right;
             }
             return value;
         }
@@ -365,11 +443,17 @@ PanelWindow {
         }
         try {
             const value = expressionValue();
-            if (position !== values.length) throw new Error("Unexpected token: " + values[position]);
-            if (!Number.isFinite(value)) throw new Error("Result is not finite");
-            return { value: Number(value.toPrecision(12)).toString() };
+            if (position !== values.length)
+                throw new Error("Unexpected token: " + values[position]);
+            if (!Number.isFinite(value))
+                throw new Error("Result is not finite");
+            return {
+                value: Number(value.toPrecision(12)).toString()
+            };
         } catch (error) {
-            return { error: error.message || "Invalid expression" };
+            return {
+                error: error.message || "Invalid expression"
+            };
         }
     }
 
@@ -380,19 +464,27 @@ PanelWindow {
     function updateResults(results) {
         const keys = results.map(root.resultKey);
         for (let i = appListModel.count - 1; i >= 0; i--) {
-            if (!keys.includes(root.resultKey(appListModel.get(i)))) appListModel.remove(i);
+            if (!keys.includes(root.resultKey(appListModel.get(i))))
+                appListModel.remove(i);
         }
         for (let i = 0; i < results.length; i++) {
-            const row = Object.assign({ path: "", count: 0, clipboardImage: false, thumbnailKey: "" }, results[i]);
+            const row = Object.assign({
+                path: "",
+                count: 0,
+                clipboardImage: false,
+                thumbnailKey: ""
+            }, results[i]);
             let existing = i;
-            while (existing < appListModel.count
-                && root.resultKey(appListModel.get(existing)) !== keys[i]) existing++;
+            while (existing < appListModel.count && root.resultKey(appListModel.get(existing)) !== keys[i])
+                existing++;
             if (existing === appListModel.count) {
                 appListModel.insert(i, row);
             } else {
-                if (existing !== i) appListModel.move(existing, i, 1);
+                if (existing !== i)
+                    appListModel.move(existing, i, 1);
                 for (const role of Object.keys(row)) {
-                    if (appListModel.get(i)[role] !== row[role]) appListModel.setProperty(i, role, row[role]);
+                    if (appListModel.get(i)[role] !== row[role])
+                        appListModel.setProperty(i, role, row[role]);
                 }
             }
         }
@@ -400,13 +492,16 @@ PanelWindow {
             appListModel.remove(results.length, appListModel.count - results.length);
     }
 
-    Process { id: execProcess }
-
+    Process {
+        id: execProcess
+    }
 
     Process {
         id: loadRunningAppsProcess
         command: ["python3", root.runningAppsScript, "list"]
-        stderr: SplitParser { onRead: data => console.warn("Running apps: " + data) }
+        stderr: SplitParser {
+            onRead: data => console.warn("Running apps: " + data)
+        }
         stdout: SplitParser {
             onRead: data => {
                 try {
@@ -418,26 +513,32 @@ PanelWindow {
                     console.warn("Running apps: " + error);
                 }
                 root.runningAppsLoaded = true;
-                if (root.inKillMenu) root.filterApps();
+                if (root.inKillMenu)
+                    root.filterApps();
             }
         }
         onExited: (exitCode, exitStatus) => {
             if (exitCode !== 0) {
                 root.runningAppsError = "Apps unavailable — see qs logs";
                 root.runningAppsLoaded = true;
-                if (root.inKillMenu) root.filterApps();
+                if (root.inKillMenu)
+                    root.filterApps();
             }
         }
     }
 
     Process {
         id: terminateAppProcess
-        stderr: SplitParser { onRead: data => console.warn("Terminate app: " + data) }
+        stderr: SplitParser {
+            onRead: data => console.warn("Terminate app: " + data)
+        }
         onExited: (exitCode, exitStatus) => {
-            if (exitCode === 0) root.visible = false;
+            if (exitCode === 0)
+                root.visible = false;
             else {
                 root.runningAppsError = "Could not stop app — see qs logs";
-                if (root.inKillMenu) root.filterApps();
+                if (root.inKillMenu)
+                    root.filterApps();
             }
         }
     }
@@ -448,7 +549,10 @@ PanelWindow {
         root.clipboardError = "";
         searchInput.text = "/clipboard ";
         root.filterApps();
-        Qt.callLater(() => { if (root.visible) searchInput.forceActiveFocus(); });
+        Qt.callLater(() => {
+            if (root.visible)
+                searchInput.forceActiveFocus();
+        });
     }
 
     function openPower(targetScreen) {
@@ -476,7 +580,9 @@ PanelWindow {
     Process {
         id: loadClipboardProcess
         command: ["python3", root.clipboardScript, "list"]
-        stderr: SplitParser { onRead: data => console.warn("Clipboard: " + data) }
+        stderr: SplitParser {
+            onRead: data => console.warn("Clipboard: " + data)
+        }
         stdout: SplitParser {
             onRead: data => {
                 try {
@@ -485,11 +591,13 @@ PanelWindow {
                     root.clipboardEntries = result.entries;
                     root.clipboardError = result.error;
                     root.clipboardLoaded = true;
-                    if (root.inClipboardMenu) root.filterApps();
+                    if (root.inClipboardMenu)
+                        root.filterApps();
                 } catch (error) {
                     root.clipboardLoaded = true;
                     root.clipboardError = "History unavailable — see qs logs";
-                    if (root.inClipboardMenu) root.filterApps();
+                    if (root.inClipboardMenu)
+                        root.filterApps();
                     console.warn("Could not read clipboard history: " + error);
                 }
             }
@@ -499,32 +607,37 @@ PanelWindow {
                 root.clipboardLoaded = true;
                 root.clipboardError = "History unavailable — see qs logs";
                 console.warn("Clipboard history process exited with code " + exitCode);
-                if (root.inClipboardMenu) root.filterApps();
+                if (root.inClipboardMenu)
+                    root.filterApps();
             }
         }
     }
 
     Process {
         id: restoreClipboardProcess
-        stderr: SplitParser { onRead: data => console.warn("Clipboard: " + data) }
+        stderr: SplitParser {
+            onRead: data => console.warn("Clipboard: " + data)
+        }
         onExited: (exitCode, exitStatus) => {
-            if (exitCode === 0) root.visible = false;
+            if (exitCode === 0)
+                root.visible = false;
             else {
                 root.clipboardError = "Copy failed — see qs logs";
-                if (root.inClipboardMenu) root.filterApps();
+                if (root.inClipboardMenu)
+                    root.filterApps();
             }
         }
     }
 
     function resetScroll() {
-        appList.currentIndex = appList.count > 0 ? 0 : -1
-        appList.contentY = appList.originY
+        appList.currentIndex = appList.count > 0 ? 0 : -1;
+        appList.contentY = appList.originY;
     }
 
     function moveSelection(direction) {
-        if (appList.count === 0) return;
-        appList.currentIndex = Math.max(0, Math.min(appList.count - 1,
-            appList.currentIndex + direction));
+        if (appList.count === 0)
+            return;
+        appList.currentIndex = Math.max(0, Math.min(appList.count - 1, appList.currentIndex + direction));
         appList.positionViewAtIndex(appList.currentIndex, ListView.Contain);
     }
 
@@ -535,7 +648,8 @@ PanelWindow {
     function refreshWallpapers() {
         // An empty folder URL may initially index the working directory.
         // Do not mark that initial model as the loaded wallpaper list.
-        if (!root.wallpaperIndexStarted || wallpaperFolder.status !== FolderListModel.Ready) return;
+        if (!root.wallpaperIndexStarted || wallpaperFolder.status !== FolderListModel.Ready)
+            return;
         const entries = [];
         for (let i = 0; i < wallpaperFolder.count; i++) {
             entries.push({
@@ -553,9 +667,7 @@ PanelWindow {
 
     FolderListModel {
         id: wallpaperFolder
-        folder: root.wallpaperIndexStarted
-            ? StandardPaths.writableLocation(StandardPaths.PicturesLocation).toString().replace(/\/+$/, "") + "/Wallpapers"
-            : ""
+        folder: root.wallpaperIndexStarted ? StandardPaths.writableLocation(StandardPaths.PicturesLocation).toString().replace(/\/+$/, "") + "/Wallpapers" : ""
         nameFilters: ["*.png", "*.jpg", "*.jpeg", "*.webp"]
         caseSensitive: false
         showDirs: false
@@ -567,67 +679,124 @@ PanelWindow {
 
     Connections {
         target: wallpaperFolder
-        function onRowsInserted() { Qt.callLater(root.refreshWallpapers); }
-        function onRowsRemoved() { Qt.callLater(root.refreshWallpapers); }
-        function onModelReset() { Qt.callLater(root.refreshWallpapers); }
-        function onDataChanged() { Qt.callLater(root.refreshWallpapers); }
+        function onRowsInserted() {
+            Qt.callLater(root.refreshWallpapers);
+        }
+        function onRowsRemoved() {
+            Qt.callLater(root.refreshWallpapers);
+        }
+        function onModelReset() {
+            Qt.callLater(root.refreshWallpapers);
+        }
+        function onDataChanged() {
+            Qt.callLater(root.refreshWallpapers);
+        }
     }
 
     function filterApps() {
+        let query = searchInput.text.toLowerCase().trim();
 
-        let query = searchInput.text.toLowerCase().trim()
-
-        let matched = []
+        let matched = [];
 
         if (query.startsWith("=") || /^\/calc(?:\s|$)/.test(query)) {
-            const expression = query.startsWith("=") ? query.slice(1).trim()
-                : query.slice("/calc".length).trim();
+            const expression = query.startsWith("=") ? query.slice(1).trim() : query.slice("/calc".length).trim();
             if (expression) {
                 const result = root.calculate(expression);
-                matched.push(result.value !== undefined
-                    ? { name: "= " + expression + "  →  " + result.value,
-                        path: "", exec: "calculator_copy:" + result.value, count: 0 }
-                    : { name: "Calculator: " + result.error,
-                        path: "", exec: "", count: 0 });
+                matched.push(result.value !== undefined ? {
+                    name: "= " + expression + "  →  " + result.value,
+                    path: "",
+                    exec: "calculator_copy:" + result.value,
+                    count: 0
+                } : {
+                    name: "Calculator: " + result.error,
+                    path: "",
+                    exec: "",
+                    count: 0
+                });
             } else {
-                matched.push({ name: "Type an expression after /calc or =", path: "", exec: "", count: 0 });
+                matched.push({
+                    name: "Type an expression after /calc or =",
+                    path: "",
+                    exec: "",
+                    count: 0
+                });
             }
         } else if (root.inKillMenu) {
-            if (!runningAppsLoaded && !loadRunningAppsProcess.running) loadRunningAppsProcess.running = true;
+            if (!runningAppsLoaded && !loadRunningAppsProcess.running)
+                loadRunningAppsProcess.running = true;
             const appFilter = query.slice("/pkill".length).trim();
             if (!runningAppsLoaded || runningAppsError) {
-                matched.push({ name: runningAppsError || "Loading running apps…", path: "", exec: "", count: 0 });
+                matched.push({
+                    name: runningAppsError || "Loading running apps…",
+                    path: "",
+                    exec: "",
+                    count: 0
+                });
             } else {
                 for (const app of runningApps) {
                     const label = app.name + (app.title ? " — " + app.title : "") + " (PID " + app.pid + ")";
                     if (label.toLowerCase().includes(appFilter) && matched.length < 49) {
-                        matched.push({ name: label, path: "", count: 0,
-                            exec: "pkill_app:" + app.pid + ":" + app.identity });
+                        matched.push({
+                            name: label,
+                            path: "",
+                            count: 0,
+                            exec: "pkill_app:" + app.pid + ":" + app.identity
+                        });
                     }
                 }
-                if (matched.length === 0) matched.push({ name: "No matching running apps", path: "", exec: "", count: 0 });
+                if (matched.length === 0)
+                    matched.push({
+                        name: "No matching running apps",
+                        path: "",
+                        exec: "",
+                        count: 0
+                    });
             }
-            matched.push({ name: "← Back to commands", path: "", exec: "power_back", count: 0 });
+            matched.push({
+                name: "← Back to commands",
+                path: "",
+                exec: "power_back",
+                count: 0
+            });
         } else if (/^\/clipboard(?:\s|$)/.test(query)) {
-            if (!clipboardLoaded && !loadClipboardProcess.running) loadClipboardProcess.running = true;
+            if (!clipboardLoaded && !loadClipboardProcess.running)
+                loadClipboardProcess.running = true;
             const clipboardFilter = query.slice("/clipboard".length).trim();
             if (!clipboardLoaded || clipboardError) {
-                matched.push({ name: clipboardError || "Loading clipboard history…", path: "", exec: "", count: 0 });
+                matched.push({
+                    name: clipboardError || "Loading clipboard history…",
+                    path: "",
+                    exec: "",
+                    count: 0
+                });
             } else {
                 for (let i = 0; i < clipboardEntries.length && matched.length < 49; i++) {
                     const entry = clipboardEntries[i];
                     if (entry.preview.toLowerCase().includes(clipboardFilter)) {
-                        matched.push({ name: entry.preview, path: "", exec: "clipboard_copy:" + entry.id, count: 0,
+                        matched.push({
+                            name: entry.preview,
+                            path: "",
+                            exec: "clipboard_copy:" + entry.id,
+                            count: 0,
                             clipboardImage: entry.isImage === true,
-                            thumbnailKey: root.thumbnailKey(entry) });
+                            thumbnailKey: root.thumbnailKey(entry)
+                        });
                     }
                 }
-                if (matched.length === 0) matched.push({
-                    name: clipboardEntries.length === 0 ? "Clipboard history is empty" : "No matching clipboard entries",
-                    path: "", exec: "", count: 0
-                });
+                if (matched.length === 0)
+                    matched.push({
+                        name: clipboardEntries.length === 0 ? "Clipboard history is empty" : "No matching clipboard entries",
+                        path: "",
+                        exec: "",
+                        count: 0
+                    });
             }
-            matched.push({ name: "← Back to commands", path: "", exec: "power_back", count: 0 });
+            matched.push({
+                name: "← Back to commands",
+                path: "",
+                exec: "power_back",
+                count: 0
+            });
         } else if (/^\/power(?:\s|$)/.test(query)) {
             const powerFilter = query.slice("/power".length).trim();
             for (let i = 0; i < powerCommands.length; i++) {
@@ -641,12 +810,23 @@ PanelWindow {
                     });
                 }
             }
-            matched.push({ name: "← Back to commands", path: "", exec: "power_back", count: 0 });
+            matched.push({
+                name: "← Back to commands",
+                path: "",
+                exec: "power_back",
+                count: 0
+            });
         } else if (wallpaperQuery(query)) {
             root.wallpaperIndexStarted = true;
             if (!wallpapersLoaded) {
-                matched.push({ name: "Loading wallpapers…", path: "", exec: "", count: 0,
-                    clipboardImage: false, thumbnailKey: "" });
+                matched.push({
+                    name: "Loading wallpapers…",
+                    path: "",
+                    exec: "",
+                    count: 0,
+                    clipboardImage: false,
+                    thumbnailKey: ""
+                });
             } else {
                 const wallpaperFilter = query.slice("/wallpaper".length).trim();
                 for (let i = 0; i < wallpapers.length; i++) {
@@ -665,51 +845,57 @@ PanelWindow {
                 if (matched.length === 0) {
                     matched.push({
                         name: wallpapers.length === 0 ? "No wallpapers in the wallpaper directory" : "No matching wallpapers",
-                        path: "", exec: "", count: 0, clipboardImage: false, thumbnailKey: ""
+                        path: "",
+                        exec: "",
+                        count: 0,
+                        clipboardImage: false,
+                        thumbnailKey: ""
                     });
                 }
             }
         } else if (query.startsWith("/")) {
             for (let i = 0; i < systemCommands.length; i++) {
-                let cmd = systemCommands[i]
+                let cmd = systemCommands[i];
                 if (query === "/" || cmd.name.toLowerCase().includes(query) || cmd.desc.toLowerCase().includes(query)) {
                     matched.push({
                         name: cmd.name + " — " + cmd.desc,
                         path: "",
                         exec: cmd.exec,
                         count: 0
-                    })
+                    });
                 }
             }
         } else {
             for (let i = 0; i < allApps.length; i++) {
-                let app = allApps[i]
+                let app = allApps[i];
                 if (query === "" || app.searchName.includes(query) || app.searchCommand.includes(query)) {
-                    let usageCount = root.appHistory[app.name] || 0
+                    let usageCount = root.appHistory[app.name] || 0;
                     matched.push({
                         name: app.name,
                         path: "",
                         exec: app.exec,
                         count: usageCount
-                    })
+                    });
                 }
             }
 
             matched.sort((a, b) => {
                 if (b.count !== a.count) {
-                    return b.count - a.count
+                    return b.count - a.count;
                 }
-                return a.name.localeCompare(b.name)
-            })
+                return a.name.localeCompare(b.name);
+            });
         }
 
         root.updateResults(wallpaperQuery(query) ? matched : matched.slice(0, 50));
-        if (query !== root.lastFilterQuery) root.resetScroll();
+        if (query !== root.lastFilterQuery)
+            root.resetScroll();
         root.lastFilterQuery = query;
     }
 
     function launchApp(appName, execCmd) {
-        if (!execCmd || execCmd.trim() === "") return;
+        if (!execCmd || execCmd.trim() === "")
+            return;
 
         if (execCmd === "list_running_apps") {
             root.runningAppsLoaded = false;
@@ -721,8 +907,11 @@ PanelWindow {
         }
         if (execCmd.startsWith("calculator_copy:")) {
             const value = execCmd.slice("calculator_copy:".length);
-            if (!/^-?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i.test(value)) return;
-            Quickshell.execDetached({ command: ["wl-copy", value] });
+            if (!/^-?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i.test(value))
+                return;
+            Quickshell.execDetached({
+                command: ["wl-copy", value]
+            });
             root.visible = false;
             return;
         }
@@ -733,8 +922,8 @@ PanelWindow {
         }
         if (execCmd.startsWith("pkill_app:")) {
             const selection = execCmd.slice("pkill_app:".length).split(":");
-            if (selection.length !== 2 || !selection.every(value => /^\d+$/.test(value))
-                || terminateAppProcess.running) return;
+            if (selection.length !== 2 || !selection.every(value => /^\d+$/.test(value)) || terminateAppProcess.running)
+                return;
             terminateAppProcess.exec(["python3", root.runningAppsScript, "terminate", selection[0], selection[1]]);
             return;
         }
@@ -745,7 +934,8 @@ PanelWindow {
         }
         if (execCmd.startsWith("clipboard_copy:")) {
             const identifier = execCmd.slice("clipboard_copy:".length);
-            if (!/^\d+$/.test(identifier) || restoreClipboardProcess.running) return;
+            if (!/^\d+$/.test(identifier) || restoreClipboardProcess.running)
+                return;
             restoreClipboardProcess.command = ["python3", root.clipboardScript, "copy", identifier];
             restoreClipboardProcess.running = true;
             return;
@@ -763,17 +953,17 @@ PanelWindow {
         }
         // Keep existing slash shortcuts usable without listing them at the top level.
         const shortcut = powerCommands.find(cmd => cmd.name === execCmd.trim().toLowerCase());
-        if (shortcut) execCmd = shortcut.exec;
-
+        if (shortcut)
+            execCmd = shortcut.exec;
 
         if (execCmd.startsWith("wallpaper_select:")) {
-            root.wallpaperSelected(execCmd.slice("wallpaper_select:".length))
-            root.visible = false
+            root.wallpaperSelected(execCmd.slice("wallpaper_select:".length));
+            root.visible = false;
             return;
         }
 
         if (execCmd === "list_wallpapers") {
-            searchInput.text = "/wallpaper "
+            searchInput.text = "/wallpaper ";
             return;
         }
 
@@ -796,17 +986,15 @@ PanelWindow {
             "systemctl poweroff": ["systemctl", "poweroff"],
             "systemctl reboot": ["systemctl", "reboot"],
             "hyprlock": ["hyprlock"],
-            "hyprctl dispatch 'hl.dsp.exit()'": [
-                "hyprctl",
-                "dispatch",
-                "hl.dsp.exit()"
-            ]
+            "hyprctl dispatch 'hl.dsp.exit()'": ["hyprctl", "dispatch", "hl.dsp.exit()"]
         };
 
         const args = powerArguments[execCmd];
 
         if (Array.isArray(args)) {
-            Quickshell.execDetached({ command: args });
+            Quickshell.execDetached({
+                command: args
+            });
         } else {
             console.warn("Launcher: unsupported command " + execCmd);
         }
@@ -816,20 +1004,20 @@ PanelWindow {
 
     onVisibleChanged: {
         if (visible) {
-            root.focusScreen()
-            root.clipboardLoaded = false
-            root.clipboardError = ""
-            root.runningAppsLoaded = false
-            root.runningAppsError = ""
-            searchInput.text = ""
-            filterApps()
-            root.resetScroll()
+            root.focusScreen();
+            root.clipboardLoaded = false;
+            root.clipboardError = "";
+            root.runningAppsLoaded = false;
+            root.runningAppsError = "";
+            searchInput.text = "";
+            filterApps();
+            root.resetScroll();
             Qt.callLater(() => {
                 if (root.visible) {
                     searchInput.forceActiveFocus();
                     launcherEntrance.restart();
                 }
-            })
+            });
         } else {
             launcherEntrance.stop();
             root.thumbnailQueue = [];
@@ -865,15 +1053,24 @@ PanelWindow {
         id: launcherCard
         anchors.centerIn: parent
         width: Math.max(0, Math.min(540, parent.width - 32))
-        height: Math.max(0, Math.min(460, parent.height - 32,
-            74 + (appListModel.count > 0 ? 12 + root.resultsHeight : 0)))
+        height: Math.max(0, Math.min(460, parent.height - 32, 74 + (appListModel.count > 0 ? 12 + root.resultsHeight : 0)))
         radius: 12
         color: theme ? theme.background : "#1e1e2e"
         border.color: theme ? theme.accent : "#cba6f7"
         border.width: 2
         clip: true
-        Behavior on color { enabled: root.visible; ColorAnimation { duration: 180 } }
-        Behavior on border.color { enabled: root.visible; ColorAnimation { duration: 180 } }
+        Behavior on color {
+            enabled: root.visible
+            ColorAnimation {
+                duration: 180
+            }
+        }
+        Behavior on border.color {
+            enabled: root.visible
+            ColorAnimation {
+                duration: 180
+            }
+        }
 
         Behavior on height {
             enabled: root.visible
@@ -885,7 +1082,7 @@ PanelWindow {
 
         MouseArea {
             anchors.fill: parent
-            onClicked: (mouse) => mouse.accepted = true
+            onClicked: mouse => mouse.accepted = true
         }
 
         ColumnLayout {
@@ -928,16 +1125,18 @@ PanelWindow {
                         Keys.onUpPressed: root.moveSelection(-1)
 
                         Keys.onEscapePressed: {
-                            if (root.inPowerMenu || root.inClipboardMenu || root.inKillMenu) searchInput.text = "/";
-                            else root.visible = false;
+                            if (root.inPowerMenu || root.inClipboardMenu || root.inKillMenu)
+                                searchInput.text = "/";
+                            else
+                                root.visible = false;
                         }
 
                         onAccepted: {
                             if (appList.count > 0 && appList.currentIndex >= 0) {
-                                let selectedApp = appListModel.get(appList.currentIndex)
-                                root.launchApp(selectedApp.name, selectedApp.exec)
+                                let selectedApp = appListModel.get(appList.currentIndex);
+                                root.launchApp(selectedApp.name, selectedApp.exec);
                             } else if (searchInput.text.trim() !== "") {
-                                root.launchApp(searchInput.text.trim(), searchInput.text.trim())
+                                root.launchApp(searchInput.text.trim(), searchInput.text.trim());
                             }
                         }
                     }
@@ -959,7 +1158,9 @@ PanelWindow {
                 currentIndex: -1
                 boundsBehavior: Flickable.StopAtBounds
                 keyNavigationEnabled: false
-                ScrollBar.vertical: ScrollBar { policy: ScrollBar.AsNeeded }
+                ScrollBar.vertical: ScrollBar {
+                    policy: ScrollBar.AsNeeded
+                }
 
                 delegate: Rectangle {
                     required property var model
@@ -969,8 +1170,7 @@ PanelWindow {
                     readonly property string clipboardImageSource: root.clipboardThumbnails[model.thumbnailKey] || ""
                     readonly property string previewKey: model.thumbnailKey
                     property bool pooled: false
-                    readonly property bool previewVisible: root.visible && !pooled
-                        && y + height > appList.contentY && y < appList.contentY + appList.height
+                    readonly property bool previewVisible: root.visible && !pooled && y + height > appList.contentY && y < appList.contentY + appList.height
                     function refreshPreview() {
                         if (!pooled && hasClipboardImage && !clipboardImageSource)
                             root.requestClipboardThumbnail(model.exec.slice("clipboard_copy:".length), model.thumbnailKey);
@@ -978,9 +1178,11 @@ PanelWindow {
                     Component.onCompleted: Qt.callLater(refreshPreview)
                     onPreviewKeyChanged: Qt.callLater(refreshPreview)
                     onHasClipboardImageChanged: Qt.callLater(refreshPreview)
-                    onPreviewVisibleChanged: if (previewVisible) Qt.callLater(refreshPreview)
+                    onPreviewVisibleChanged: if (previewVisible)
+                        Qt.callLater(refreshPreview)
                     onClipboardImageSourceChanged: {
-                        if (!clipboardImageSource) Qt.callLater(refreshPreview);
+                        if (!clipboardImageSource)
+                            Qt.callLater(refreshPreview);
                     }
                     ListView.onPooled: pooled = true
                     ListView.onReused: {
@@ -994,9 +1196,7 @@ PanelWindow {
 
                     property bool isSelected: index === appList.currentIndex
 
-                    color: isSelected
-                        ? (theme ? theme.accent : "#cba6f7")
-                        : (itemMouse.containsMouse ? (theme ? theme.surface : "#313244") : "transparent")
+                    color: isSelected ? (theme ? theme.accent : "#cba6f7") : (itemMouse.containsMouse ? (theme ? theme.surface : "#313244") : "transparent")
 
                     RowLayout {
                         anchors.fill: parent
@@ -1021,8 +1221,7 @@ PanelWindow {
                                     id: thumbImage
                                     anchors.fill: parent
                                     anchors.margins: 1
-                                    source: hasClipboardImage ? clipboardImageSource
-                                        : ((model.path !== undefined && model.path !== "") ? model.path : "")
+                                    source: hasClipboardImage ? clipboardImageSource : ((model.path !== undefined && model.path !== "") ? model.path : "")
                                     sourceSize.width: 128
                                     sourceSize.height: 72
                                     asynchronous: true
@@ -1034,8 +1233,7 @@ PanelWindow {
 
                             Text {
                                 anchors.centerIn: parent
-                                text: model.path === undefined || model.path === ""
-                                    ? (model.exec.startsWith("clipboard_copy:") ? "󰅍" : (model.name.startsWith("/") ? "" : "󱓞")) : ""
+                                text: model.path === undefined || model.path === "" ? (model.exec.startsWith("clipboard_copy:") ? "󰅍" : (model.name.startsWith("/") ? "" : "󱓞")) : ""
                                 color: resultLabel.color
                                 font.pixelSize: 14
                                 visible: !hasClipboardImage && (model.path === undefined || model.path === "")
@@ -1047,9 +1245,7 @@ PanelWindow {
                             Layout.fillWidth: true
                             text: (model.path !== undefined && model.path !== "") ? model.name : model.name
                             textFormat: Text.PlainText
-                            color: isSelected
-                                ? (theme ? theme.background : "#1e1e2e")
-                                : (theme ? theme.text : "#cdd6f4")
+                            color: isSelected ? (theme ? theme.background : "#1e1e2e") : (theme ? theme.text : "#cdd6f4")
                             font.pixelSize: 13
                             font.bold: true
                             elide: Text.ElideRight

@@ -4,15 +4,24 @@ Rectangle {
     id: root
     property var theme
     property string label: ""
-    signal clicked()
+    signal clicked
     implicitWidth: 24
     implicitHeight: 24
     radius: 4
     color: "transparent"
     opacity: enabled ? 1 : 0.35
     scale: pointer.pressed ? 0.92 : 1
-    Behavior on scale { NumberAnimation { duration: 150; easing.type: Easing.OutCubic } }
-    Behavior on opacity { NumberAnimation { duration: 150 } }
+    Behavior on scale {
+        NumberAnimation {
+            duration: 150
+            easing.type: Easing.OutCubic
+        }
+    }
+    Behavior on opacity {
+        NumberAnimation {
+            duration: 150
+        }
+    }
     Text {
         anchors.centerIn: parent
         text: root.label

@@ -15,10 +15,7 @@ PanelWindow {
     readonly property bool compactMode: width < 1000
     readonly property bool minimalMode: width < 700
 
-    readonly property real reservedStatusWidth:
-        compactMode ? 0
-        : resources.implicitWidth
-            + (batteryWidgetEnabled ? battery.implicitWidth + 8 : 0)
+    readonly property real reservedStatusWidth: compactMode ? 0 : resources.implicitWidth + (batteryWidgetEnabled ? battery.implicitWidth + 8 : 0)
 
     readonly property string currentTime: services ? services.currentTime : "--:--"
     readonly property var sinkAudio: services ? services.sinkAudio : null
@@ -39,7 +36,12 @@ PanelWindow {
 
     implicitHeight: 40
     color: theme ? theme.background : "#1e1e2e"
-    Behavior on color { enabled: root.visible; ColorAnimation { duration: 180 } }
+    Behavior on color {
+        enabled: root.visible
+        ColorAnimation {
+            duration: 180
+        }
+    }
 
     TextMetrics {
         id: volumeMetrics
@@ -85,13 +87,7 @@ PanelWindow {
         Flickable {
             id: workspaces
             anchors.left: parent.left
-            width: Math.max(
-                0,
-                Math.min(
-                    workspaceRow.width,
-                    clock.x - root.reservedStatusWidth - 46
-                )
-            )
+            width: Math.max(0, Math.min(workspaceRow.width, clock.x - root.reservedStatusWidth - 46))
             anchors.leftMargin: 10
 
             anchors.verticalCenter: parent.verticalCenter
@@ -102,15 +98,11 @@ PanelWindow {
             interactive: contentWidth > width
             boundsBehavior: Flickable.StopAtBounds
             Row {
-                spacing: 6
                 id: workspaceRow
+                spacing: 6
 
                 Repeater {
-                    model: Hyprland.workspaces.values.filter(
-                        ws =>
-                            !ws.name.startsWith("special:") &&
-                            ws.monitor?.name === root.screen?.name
-                    )
+                    model: Hyprland.workspaces.values.filter(ws => !ws.name.startsWith("special:") && ws.monitor?.name === root.screen?.name)
 
                     Rectangle {
                         required property var modelData
@@ -119,92 +111,88 @@ PanelWindow {
                         height: 28
                         radius: 6
 
-                        color: modelData.active
-                            ? (theme ? theme.accent : "#cba6f7")
-                            : (theme ? theme.surface : "#313244")
-                        Behavior on color { ColorAnimation { duration: 150 } }
+                        color: modelData.active ? (theme ? theme.accent : "#cba6f7") : (theme ? theme.surface : "#313244")
+                        Behavior on color {
+                            ColorAnimation {
+                                duration: 150
+                            }
+                        }
 
                         Text {
                             id: workspaceLabel
                             anchors.centerIn: parent
                             text: modelData.id
-                            color: modelData.active
-                                ? (theme ? theme.background : "#1e1e2e")
-                                : (theme ? theme.text : "#cdd6f4")
+                            color: modelData.active ? (theme ? theme.background : "#1e1e2e") : (theme ? theme.text : "#cdd6f4")
                             font.pixelSize: 13
                             font.bold: true
                         }
 
-                                            MouseArea {
-                        anchors.fill: parent
-                        onClicked: modelData.activate()
-                    }
-                }
-            }
-
-            Repeater {
-                model: [
-                    { name: "spotify", icon: "" },
-                    { name: "discord", icon: "" },
-                    { name: "terminal", icon: "" }
-                ]
-
-                delegate: Rectangle {
-                    required property var modelData
-
-                    readonly property var workspace:
-                        Hyprland.workspaces.values.find(
-                            ws => ws.name === "special:" + modelData.name
-                        )
-
-                    readonly property bool isActive:
-                        workspace ? workspace.active : false
-
-                    width: 28
-                    height: 28
-                    radius: 6
-
-                    color: isActive
-                        ? (root.theme ? root.theme.accent : "#cba6f7")
-                        : (root.theme ? root.theme.surface : "#313244")
-
-                    Behavior on color {
-                        ColorAnimation {
-                            duration: 150
+                        MouseArea {
+                            anchors.fill: parent
+                            onClicked: modelData.activate()
                         }
                     }
+                }
 
-                    Text {
-                        anchors.centerIn: parent
+                Repeater {
+                    model: [
+                        {
+                            name: "spotify",
+                            icon: ""
+                        },
+                        {
+                            name: "discord",
+                            icon: ""
+                        },
+                        {
+                            name: "terminal",
+                            icon: ""
+                        }
+                    ]
 
-                        text: modelData.icon
-                        font.family: "JetBrainsMono Nerd Font"
-                        font.pixelSize: 14
+                    delegate: Rectangle {
+                        required property var modelData
 
-                        color: parent.isActive
-                            ? (root.theme ? root.theme.background : "#1e1e2e")
-                            : (root.theme ? root.theme.text : "#cdd6f4")
-                    }
+                        readonly property var workspace: Hyprland.workspaces.values.find(ws => ws.name === "special:" + modelData.name)
 
-                    MouseArea {
-                        anchors.fill: parent
-                        cursorShape: Qt.PointingHandCursor
+                        readonly property bool isActive: workspace ? workspace.active : false
 
-                        onClicked: {
-                            Quickshell.execDetached({
-                                command: [
-                                    "hyprctl",
-                                    "eval",
-                                    'hl.dispatch(hl.dsp.workspace.toggle_special("' +
-                                        modelData.name + '"))'
-                                ]
-                            })
+                        width: 28
+                        height: 28
+                        radius: 6
+
+                        color: isActive ? (root.theme ? root.theme.accent : "#cba6f7") : (root.theme ? root.theme.surface : "#313244")
+
+                        Behavior on color {
+                            ColorAnimation {
+                                duration: 150
+                            }
+                        }
+
+                        Text {
+                            anchors.centerIn: parent
+
+                            text: modelData.icon
+                            font.family: "JetBrainsMono Nerd Font"
+                            font.pixelSize: 14
+
+                            color: parent.isActive ? (root.theme ? root.theme.background : "#1e1e2e") : (root.theme ? root.theme.text : "#cdd6f4")
+                        }
+
+                        MouseArea {
+                            anchors.fill: parent
+                            cursorShape: Qt.PointingHandCursor
+
+                            onClicked: {
+                                Quickshell.execDetached({
+                                    command: ["hyprctl", "eval", 'hl.dispatch(hl.dsp.workspace.toggle_special("' + modelData.name + '"))']
+                                });
+                            }
                         }
                     }
                 }
             }
         }
-    }
 
         Item {
             id: statusArea
@@ -225,9 +213,7 @@ PanelWindow {
                     theme: root.theme
                     services: root.services
 
-                    requested: root.visible
-                        && !root.compactMode
-                        && statusArea.width >= implicitWidth
+                    requested: root.visible && !root.compactMode && statusArea.width >= implicitWidth
                 }
 
                 BarBattery {
@@ -235,11 +221,7 @@ PanelWindow {
                     theme: root.theme
                     services: root.services
 
-                    requested: root.visible
-                        && root.batteryWidgetEnabled
-                        && !root.compactMode
-                        && statusArea.width >= resources.implicitWidth
-                            + 8 + implicitWidth
+                    requested: root.visible && root.batteryWidgetEnabled && !root.compactMode && statusArea.width >= resources.implicitWidth + 8 + implicitWidth
                 }
             }
         }
@@ -256,9 +238,7 @@ PanelWindow {
 
             RowLayout {
                 anchors.centerIn: parent
-                width: Math.max(0, Math.min(parent.width - 16,
-                    (music.visible ? 300 : 0) + (spectrum.visible ? 70 : 0)
-                    + (music.visible && spectrum.visible ? 8 : 0)))
+                width: Math.max(0, Math.min(parent.width - 16, (music.visible ? 300 : 0) + (spectrum.visible ? 70 : 0) + (music.visible && spectrum.visible ? 8 : 0)))
                 height: 28
                 spacing: 8
 
@@ -267,9 +247,7 @@ PanelWindow {
                     theme: root.theme
                     services: root.services
 
-                    visible: !root.compactMode
-                        && player !== null
-                        && musicSpace.width >= 116
+                    visible: !root.compactMode && player !== null && musicSpace.width >= 116
 
                     Layout.fillWidth: true
                     Layout.minimumWidth: 100
@@ -281,9 +259,7 @@ PanelWindow {
                     theme: root.theme
                     services: root.services
 
-                    requested: root.visible
-                        && !root.compactMode
-                        && musicSpace.width >= 220
+                    requested: root.visible && !root.compactMode && musicSpace.width >= 220
                 }
             }
         }
@@ -295,7 +271,7 @@ PanelWindow {
             anchors.verticalCenter: parent.verticalCenter
             spacing: 8
 
-           Rectangle {
+            Rectangle {
                 visible: !root.minimalMode
 
                 implicitHeight: 28
@@ -330,8 +306,9 @@ PanelWindow {
                 MouseArea {
                     anchors.fill: parent
                     enabled: root.sourceAudio !== null
-                    onWheel: (wheel) => {
-                        if (!root.canScrollSource || wheel.angleDelta.y === 0) return;
+                    onWheel: wheel => {
+                        if (!root.canScrollSource || wheel.angleDelta.y === 0)
+                            return;
                         root.canScrollSource = false;
                         sourceScrollTimer.start();
 
@@ -376,8 +353,9 @@ PanelWindow {
                 MouseArea {
                     anchors.fill: parent
                     enabled: root.sinkAudio !== null
-                    onWheel: (wheel) => {
-                        if (!root.canScrollSink || wheel.angleDelta.y === 0) return;
+                    onWheel: wheel => {
+                        if (!root.canScrollSink || wheel.angleDelta.y === 0)
+                            return;
                         root.canScrollSink = false;
                         sinkScrollTimer.start();
 
