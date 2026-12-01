@@ -157,6 +157,9 @@ PanelWindow {
 
                         readonly property bool isActive: workspace ? workspace.active : false
 
+                        // Keep the delegate alive, but only display occupied scratchpads.
+                        visible: (workspace?.toplevels?.values?.length ?? 0) > 0
+
                         width: 28
                         height: 28
                         radius: 6
@@ -367,16 +370,21 @@ PanelWindow {
                 }
             }
 
-            BarButton {
-                theme: root.theme
-                label: "⏻"
+            Rectangle {
+                implicitWidth: 28
+                implicitHeight: 28
+                Layout.alignment: Qt.AlignVCenter
+                radius: 6
+                color: root.theme ? root.theme.surface : "#313244"
 
-                Layout.preferredWidth: 28
-                Layout.preferredHeight: 28
+                BarButton {
+                    anchors.fill: parent
+                    theme: root.theme
+                    label: "⏻"
+                    enabled: !!root.launcher
 
-                enabled: !!root.launcher
-
-                onClicked: root.launcher.openPower(root.screen)
+                    onClicked: root.launcher.openPower(root.screen)
+                }
             }
         }
     }
