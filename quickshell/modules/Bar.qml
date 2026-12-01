@@ -93,7 +93,9 @@ PanelWindow {
 
                 Repeater {
                     model: Hyprland.workspaces.values.filter(
-                        ws => !ws.name.startsWith("special:")
+                        ws =>
+                            !ws.name.startsWith("special:") &&
+                            ws.monitor?.name === root.screen?.name
                     )
 
                     Rectangle {
