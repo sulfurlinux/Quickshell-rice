@@ -4,7 +4,7 @@ import Quickshell.Wayland
 
 PanelWindow {
     id: wallpaperRoot
-    property string wallpaperSource: ""
+    property url wallpaperSource: ""
     property size decodeSize: Qt.size(1920, 1080)
     property int transitionDuration: 350
     property bool firstActive: true
