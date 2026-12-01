@@ -67,17 +67,41 @@ hl.bind(mainMod .. " + mouse_down", hl.dsp.focus({ workspace = "e+1" }))
 hl.bind(mainMod .. " + mouse_up", hl.dsp.focus({ workspace = "e-1" }))
 
 -- Scratchpad window rules and keybindings.
+local scratchpads = {
+    { key = "M", name = "spotify", command = "spotify" },
+    { key = "D", name = "discord", command = "discord" },
+    { key = "S", name = "terminal" },
+}
 
-hl.bind(mainMod .. "+ M", hl.dsp.workspace.toggle_special(""))
-hl.bind(mainMod .. " + SHIFT + M", hl.dsp.window.move({ workspace = "special:" }))
-hl.bind(mainMod .. "+ M", hl.dsp.exec_cmd("spotify"))
+local scratchpadPrograms = {}
 
-hl.bind(mainMod.. "+ D", hl.dsp.workspace.toggle_special(""))
-hl.bind(mainMod .. " + SHIFT + D", hl.dsp.window.move({ workspace = "special:" }))
-hl.bind(mainMod.. "+ D", hl.dsp.exec_cmd("discord"))
+for _, pad in ipairs(scratchpads) do
+    hl.bind(
+        mainMod .. " + " .. pad.key,
+        hl.dsp.workspace.toggle_special(pad.name)
+    )
 
-hl.bind(mainMod .. " + S", hl.dsp.workspace.toggle_special(""))
-hl.bind(mainMod .. " + SHIFT + S", hl.dsp.window.move({ workspace = "special:" }))
+    hl.bind(
+        mainMod .. " + SHIFT + " .. pad.key,
+        hl.dsp.window.move({
+            workspace = "special:" .. pad.name,
+        })
+    )
+
+    if pad.command then
+        scratchpadPrograms["special:" .. pad.name] = pad.command
+    end
+end
+
+hl.on("workspace.created", function(ws)
+    local command = scratchpadPrograms[ws.addressable_name]
+
+    if command and ws.is_empty then
+        hl.exec_cmd(command, {
+            workspace = ws.addressable_name .. " silent",
+        })
+    end
+end)
 
 
 -- Mouse actions.
@@ -85,7 +109,6 @@ hl.bind(mainMod .. " + mouse:272", hl.dsp.window.drag(), { mouse = true })
 hl.bind(mainMod .. " + mouse:273", hl.dsp.window.resize(), { mouse = true })
 
 -- Audio and brightness controls.
-
 hl.bind(mainMod .. " + tab", hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"), { locked = true, repeating = true })
 
 hl.bind("XF86AudioRaiseVolume", hl.dsp.exec_cmd("wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+"), { locked = true, repeating = true })
