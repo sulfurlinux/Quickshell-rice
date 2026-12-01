@@ -3,9 +3,9 @@ schema_version = 1
 [browser]
 always_show_tab_bar = false
 drop_action = "copy"
-miller_column_width = 275
+miller_column_width = 289
 preview_width = 320
 show_hidden = false
 show_permanent_deletion = true
 sidebar_width = 166
-view_mode = "miller"
+view_mode = "grid"
