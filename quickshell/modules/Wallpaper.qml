@@ -12,24 +12,36 @@ PanelWindow {
     onWallpaperSourceChanged: Qt.callLater(loadRequestedWallpaper)
     Component.onCompleted: loadRequestedWallpaper()
 
+    function sameSource(first, second) {
+        return first.toString() === second.toString();
+    }
+
     function loadRequestedWallpaper() {
-        if (crossfade.running || !wallpaperSource) return;
+        if (crossfade.running || !wallpaperSource.toString())
+            return;
+
         const current = firstActive ? firstImage : secondImage;
         const next = firstActive ? secondImage : firstImage;
-        if (current.source.toString() === wallpaperSource) {
+
+        if (sameSource(current.source, wallpaperSource)) {
             next.source = "";
             return;
         }
+
         next.opacity = 0;
         next.source = wallpaperSource;
+
         imageReady(next);
     }
 
     function imageReady(image) {
         const current = firstActive ? firstImage : secondImage;
         const next = firstActive ? secondImage : firstImage;
-        if (image !== next || crossfade.running
-            || image.source.toString() !== wallpaperSource) return;
+
+        if (image !== next
+            || crossfade.running
+            || !sameSource(image.source, wallpaperSource))
+            return;
         if (image.status === Image.Error) {
             console.warn("Wallpaper: cannot load " + image.source);
             image.source = "";
