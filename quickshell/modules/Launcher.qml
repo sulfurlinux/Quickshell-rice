@@ -266,7 +266,7 @@ PanelWindow {
         { name: "/shutdown", exec: "systemctl poweroff", desc: "Shut down the PC" },
         { name: "/reboot", exec: "systemctl reboot", desc: "Restart the system" },
         { name: "/lock", exec: "hyprlock", desc: "Lock the screen" },
-        { name: "/logout", exec: "loginctl terminate-user $USER", desc: "Log out of the session" }
+        { name: "/logout", exec: "hyprctl dispatch 'hl.dsp.exit()'", desc: "Log out of the session" }
     ]
 
     property var systemCommands: [
@@ -776,7 +776,7 @@ PanelWindow {
             return;
         }
 
-        if (!execCmd.startsWith("systemctl") && !execCmd.startsWith("loginctl") && !execCmd.startsWith("hyprlock")) {
+        if (execCmd.startsWith("desktop_entry:")) {
             root.recordAppLaunch(appName.split(" — ")[0]);
         }
 
@@ -791,10 +791,26 @@ PanelWindow {
             return;
         }
 
-        let safeCmd = execCmd.replace(/'/g, "'\\''")
-        execProcess.command = ["sh", "-c", "nohup " + safeCmd + " >/dev/null 2>&1 &"]
-        execProcess.running = true
-        root.visible = false
+        const powerArguments = {
+            "systemctl poweroff": ["systemctl", "poweroff"],
+            "systemctl reboot": ["systemctl", "reboot"],
+            "hyprlock": ["hyprlock"],
+            "hyprctl dispatch 'hl.dsp.exit()'": [
+                "hyprctl",
+                "dispatch",
+                "hl.dsp.exit()"
+            ]
+        };
+
+        const args = powerArguments[execCmd];
+
+        if (Array.isArray(args)) {
+            Quickshell.execDetached({ command: args });
+        } else {
+            console.warn("Launcher: unsupported command " + execCmd);
+        }
+
+        root.visible = false;
     }
 
     onVisibleChanged: {
