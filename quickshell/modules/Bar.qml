@@ -92,7 +92,9 @@ PanelWindow {
                 id: workspaceRow
 
                 Repeater {
-                    model: Hyprland.workspaces
+                    model: Hyprland.workspaces.values.filter(
+                        ws => !ws.name.startsWith("special:")
+                    )
 
                     Rectangle {
                         required property var modelData
