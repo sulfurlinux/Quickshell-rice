@@ -1,4 +1,5 @@
 import QtQuick
+import QtCore
 import QtQuick.Layouts
 import QtQuick.Controls
 import Qt.labs.folderlistmodel
@@ -553,7 +554,7 @@ PanelWindow {
     FolderListModel {
         id: wallpaperFolder
         folder: root.wallpaperIndexStarted
-            ? "file://" + Quickshell.env("HOME").split("/").map(part => encodeURIComponent(part)).join("/") + "/Pictures/Wallpapers"
+            ? StandardPaths.writableLocation(StandardPaths.PicturesLocation).toString().replace(/\/+$/, "") + "/Wallpapers"
             : ""
         nameFilters: ["*.png", "*.jpg", "*.jpeg", "*.webp"]
         caseSensitive: false
@@ -663,7 +664,7 @@ PanelWindow {
                 }
                 if (matched.length === 0) {
                     matched.push({
-                        name: wallpapers.length === 0 ? "No wallpapers in ~/Pictures/Wallpapers" : "No matching wallpapers",
+                        name: wallpapers.length === 0 ? "No wallpapers in the wallpaper directory" : "No matching wallpapers",
                         path: "", exec: "", count: 0, clipboardImage: false, thumbnailKey: ""
                     });
                 }

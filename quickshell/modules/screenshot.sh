@@ -4,7 +4,7 @@ umask 077
 
 target=${1:-}
 action=${2:-}
-destination=${3:-"$HOME/Pictures/Screenshots"}
+destination=${3:-}
 
 case "$target" in area|screen) ;; *) echo 'Invalid screenshot target' >&2; exit 1 ;; esac
 case "$action" in save|copy|copysave) ;; *) echo 'Invalid screenshot action' >&2; exit 1 ;; esac
@@ -73,6 +73,13 @@ fi
 
 image="$workdir/capture.png"
 if [[ $action != copy ]]; then
+    if [[ -z $destination ]]; then
+        pictures_dir=$(xdg-user-dir PICTURES 2>/dev/null || true)
+        if [[ $pictures_dir != /* ]]; then
+            pictures_dir="$HOME/Pictures"
+        fi
+        destination="$pictures_dir/Screenshots"
+    fi
     mkdir -p -- "$destination"
     image="$destination/Screenshot_$(date +%Y-%m-%d_%H-%M-%S_%N).png"
     mv -- "$workdir/capture.png" "$image"

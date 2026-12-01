@@ -5,6 +5,25 @@ from pathlib import Path
 import os
 import sys
 import tempfile
+import subprocess
+
+
+def get_pictures_dir() -> Path:
+    """Resolve the configured XDG pictures directory."""
+    try:
+        result = subprocess.run(
+            ["xdg-user-dir", "PICTURES"],
+            capture_output=True,
+            text=True,
+            check=True,
+            timeout=3,
+        )
+        path = Path(result.stdout.rstrip("\n"))
+        if path.is_absolute():
+            return path
+    except (OSError, subprocess.SubprocessError):
+        pass
+    return Path.home() / "Pictures"
 
 
 def main():
@@ -26,7 +45,7 @@ def main():
             except OSError:
                 saved = ""
             candidates = [Path(saved)] if saved else []
-            candidates.append(Path.home() / "Pictures/Wallpapers/wallpaper.png")
+            candidates.append(get_pictures_dir() / "Wallpapers" / "wallpaper.png")
             path = next((candidate for candidate in candidates if candidate.is_file()), None)
             if path:
                 path = path.resolve()

@@ -29,7 +29,7 @@ Install the applications used by the setup, plus screenshot, audio, brightness, 
 ```bash
 sudo pacman -S --needed quickshell ghostty hyprlock ly fish fastfetch \
   ttf-jetbrains-mono-nerd nautilus zed starship firefox \
-  grim slurp hyprpicker wl-clipboard cliphist xdg-utils util-linux wireplumber brightnessctl playerctl cava upower python \
+  grim slurp hyprpicker wl-clipboard cliphist xdg-utils xdg-user-dirs util-linux wireplumber brightnessctl playerctl cava upower python \
   xorg-xrandr git base-devel
 ```
 
@@ -90,12 +90,17 @@ Edit the copied files in `~/.config` before loading the setup:
 Create the user folders and the Python environment used by the wallpaper-color script:
 
 ```bash
-mkdir -p "$HOME"/{Desktop,Documents,Downloads,Music,Pictures/Wallpapers,Videos}
+# Initialize user directories if they are not configured already.
+if [[ ! -f "${XDG_CONFIG_HOME:-$HOME/.config}/user-dirs.dirs" ]]; then
+  xdg-user-dirs-update
+fi
+pictures_dir="$(xdg-user-dir PICTURES)"
+mkdir -p -- "$pictures_dir/Wallpapers" "$pictures_dir/Screenshots"
 python3 -m venv "$HOME/.cache/quickshell_venv"
 "$HOME/.cache/quickshell_venv/bin/python3" -m pip install Pillow
 ```
 
-Put a wallpaper at `~/Pictures/Wallpapers/wallpaper.png`, or choose an image from `/wallpaper` in the launcher. The saved selection is restored at startup; if no valid image is available, a solid background is shown.
+Put a wallpaper named `wallpaper.png` in the `Wallpapers` subdirectory of your configured XDG pictures directory (run `xdg-user-dir PICTURES` to find it), or choose an image from `/wallpaper` in the launcher. The saved selection is restored at startup; if no valid image is available, a solid background is shown.
 
 One selection updates every display. A single color extractor updates the Quickshell theme as soon as it finishes; selecting another wallpaper cancels the previous extraction and ignores stale results.
 
@@ -112,7 +117,7 @@ Generate the initial theme files used by Quickshell and Hyprlock:
 ```bash
 "$HOME/.cache/quickshell_venv/bin/python3" \
   "$HOME/.config/quickshell/modules/extract_color.py" \
-  "$HOME/Pictures/Wallpapers/wallpaper.png"
+  "$(xdg-user-dir PICTURES)/Wallpapers/wallpaper.png"
 ```
 
 If you chose another image, use its path in the command above.
@@ -187,7 +192,7 @@ Run `hyprctl reload` after editing. Start a new Hyprland session to see each dis
 | `Super + Q` / `W` / `E` / `Z` | Open the terminal / browser / file manager / editor             |
 | `Super + Shift + R`           | Reload Hyprland and restart Quickshell                          |
 
-Screenshots are saved in `~/Pictures/Screenshots`. In the launcher, type `/wallpaper` to choose an image, `/power` to open the shutdown, restart, lock, and logout submenu, or `/calc` followed by an expression to calculate. Calculator expressions also work with an `=` prefix, such as `=sqrt(81)`. Arithmetic, parentheses, powers, modulo, constants `pi` and `e`, and functions `abs`, `ceil`, `floor`, `round`, `sqrt`, `sin`, `cos`, `tan`, `log`, `ln`, `log10`, `min`, and `max` are supported. Select a result or press Enter to copy it. Type after `/power` to filter its actions. Press `Escape` or choose “Back to commands” to return. The `/shutdown`, `/reboot`, `/lock`, and `/logout` shortcuts still work directly.
+Screenshots are saved in the `Screenshots` subdirectory of your configured XDG pictures directory (for example, `~/Pictures/Screenshots` or `~/Bilder/Screenshots`). Wallpaper and screenshot paths follow XDG user directories regardless of the system language; existing directory names are not changed. In the launcher, type `/wallpaper` to choose an image, `/power` to open the shutdown, restart, lock, and logout submenu, or `/calc` followed by an expression to calculate. Calculator expressions also work with an `=` prefix, such as `=sqrt(81)`. Arithmetic, parentheses, powers, modulo, constants `pi` and `e`, and functions `abs`, `ceil`, `floor`, `round`, `sqrt`, `sin`, `cos`, `tan`, `log`, `ln`, `log10`, `min`, and `max` are supported. Select a result or press Enter to copy it. Type after `/power` to filter its actions. Press `Escape` or choose “Back to commands” to return. The `/shutdown`, `/reboot`, `/lock`, and `/logout` shortcuts still work directly.
 
 The launcher reuses [Quickshell's desktop entry registry](https://quickshell.org/docs/v0.2.1/types/Quickshell/DesktopEntries/), which updates when desktop files change. Wallpaper lists are indexed on first use and kept current by [Qt's folder watcher](https://doc.qt.io/qt-6/qml-qt-labs-folderlistmodel-folderlistmodel.html). Reopening the launcher or wallpaper menu does not start Python to rebuild these lists.
 
@@ -249,4 +254,4 @@ Area screenshots freeze all displays while you select. Press `Escape` to cancel;
 
 ## Todo
 
-- Fix German not FUCKING WORKING
+- Verify localized and custom XDG user directories in a live Hyprland session (wallpaper selection, restoration, and screenshot saving).

@@ -5,8 +5,6 @@ import Quickshell.Io
 Scope {
     id: root
 
-    readonly property string screenshotDir: Quickshell.env("HOME") + "/Pictures/Screenshots"
-
     readonly property bool busy: captureProcess.running
 
     function capture(target, action) {
@@ -14,7 +12,7 @@ Scope {
 
         const script = Qt.resolvedUrl("screenshot.sh").toString();
         captureProcess.command = ["bash", decodeURIComponent(script.replace(/^file:\/\//, "")),
-            target, action, screenshotDir];
+            target, action];
         captureProcess.running = true;
     }
 
