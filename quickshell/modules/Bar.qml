@@ -12,6 +12,14 @@ PanelWindow {
     property var services
     property bool batteryWidgetEnabled: true
 
+    readonly property bool compactMode: width < 1000
+    readonly property bool minimalMode: width < 700
+
+    readonly property real reservedStatusWidth:
+        compactMode ? 0
+        : resources.implicitWidth
+            + (batteryWidgetEnabled ? battery.implicitWidth + 8 : 0)
+
     readonly property string currentTime: services ? services.currentTime : "--:--"
     readonly property var sinkAudio: services ? services.sinkAudio : null
     readonly property var sourceAudio: services ? services.sourceAudio : null
@@ -77,7 +85,13 @@ PanelWindow {
         Flickable {
             id: workspaces
             anchors.left: parent.left
-            width: Math.max(0, Math.min(workspaceRow.width, clock.x - statusWidgets.implicitWidth - 46))
+            width: Math.max(
+                0,
+                Math.min(
+                    workspaceRow.width,
+                    clock.x - root.reservedStatusWidth - 46
+                )
+            )
             anchors.leftMargin: 10
 
             anchors.verticalCenter: parent.verticalCenter
@@ -210,16 +224,22 @@ PanelWindow {
                     id: resources
                     theme: root.theme
                     services: root.services
-                    requested: root.visible && statusArea.width >= implicitWidth
-                        + (battery.visible ? 8 + battery.implicitWidth : 0)
+
+                    requested: root.visible
+                        && !root.compactMode
+                        && statusArea.width >= implicitWidth
                 }
 
                 BarBattery {
                     id: battery
                     theme: root.theme
                     services: root.services
-                    requested: root.visible && root.batteryWidgetEnabled
-                        && statusArea.width >= resources.implicitWidth + 8 + implicitWidth
+
+                    requested: root.visible
+                        && root.batteryWidgetEnabled
+                        && !root.compactMode
+                        && statusArea.width >= resources.implicitWidth
+                            + 8 + implicitWidth
                 }
             }
         }
@@ -246,6 +266,11 @@ PanelWindow {
                     id: music
                     theme: root.theme
                     services: root.services
+
+                    visible: !root.compactMode
+                        && player !== null
+                        && musicSpace.width >= 116
+
                     Layout.fillWidth: true
                     Layout.minimumWidth: 100
                     Layout.maximumWidth: 300
@@ -255,7 +280,10 @@ PanelWindow {
                     id: spectrum
                     theme: root.theme
                     services: root.services
-                    requested: root.visible && musicSpace.width >= 220
+
+                    requested: root.visible
+                        && !root.compactMode
+                        && musicSpace.width >= 220
                 }
             }
         }
@@ -267,7 +295,9 @@ PanelWindow {
             anchors.verticalCenter: parent.verticalCenter
             spacing: 8
 
-            Rectangle {
+           Rectangle {
+                visible: !root.minimalMode
+
                 implicitHeight: 28
                 implicitWidth: micRow.implicitWidth + 12
                 radius: 6
